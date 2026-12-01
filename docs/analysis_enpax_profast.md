@@ -31,7 +31,7 @@ and batteries to `battery`; other component types raise.
 | `energy_annual_MWh` | plant | `analysis.plant.power_export_POI_limited`, annualized |
 | `price_year` | plant | Argument |
 | `type` | component | `solar` or `battery` |
-| `DC_capacity_rated_MW` | component | Solar `DC_capacity_rated`; battery `null` |
+| `DC_capacity_rated_MW` | component | Solar `DC_capacity_rated`; battery equals `capacity_rated_MW` (ILR = 1 assumed) |
 | `capacity_rated_MW` | component | Solar `capacity_rated`; battery `power_discharge_max` |
 | `energy_annual_MWh` | solar | `analysis.<component>.power_POI_limited`, annualized |
 | `energy_capacity_MWh`, `duration_hours` | battery | `energy_capacity`, and divided by `power_discharge_max` |

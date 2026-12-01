@@ -69,7 +69,7 @@ def test_build_and_write_enpax_profast_case(tmp_path):
     assert battery == pytest.approx(
         {
             "type": "battery",
-            "DC_capacity_rated_MW": None,
+            "DC_capacity_rated_MW": 0.5,
             "capacity_rated_MW": 0.5,
             "energy_capacity_MWh": 2.0,
             "duration_hours": 4.0,

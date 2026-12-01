@@ -96,7 +96,8 @@ def build_enpax_profast_case(
             )
         else:
             power_rated = float(config["power_discharge_max"])
-            block["DC_capacity_rated_MW"] = None
+            # ENPAX convention: battery ILR = 1 (AI)
+            block["DC_capacity_rated_MW"] = power_rated / 1000.0
             block["capacity_rated_MW"] = power_rated / 1000.0
             block["energy_capacity_MWh"] = float(config["energy_capacity"]) / 1000.0
             block["duration_hours"] = float(config["energy_capacity"]) / power_rated
