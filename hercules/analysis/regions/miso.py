@@ -113,11 +113,11 @@ def compute_capacity_accredited_seasonal_MW(
 ) -> dict[str, float]:
     """Return MISO accredited capacity by season (MW), with hourly availability at a shared POI.
 
-    Starts from the class-level value (``capacity_market``). MISO limits availability by hour,
-    with storage served first. Storage is accredited on its uncapped ``power_discharge_max``
-    scaled by ``min(1, POI / sum of storage power_discharge_max)``, so storage components
-    share the POI once. A generator sharing the POI with storage is scaled, per season, over
-    the RA hours in the simulation by
+    MISO limits availability by hour, with storage served first. Generators start from the
+    class-level value (``capacity_market``). Storage is accredited on its uncapped
+    ``power_discharge_max`` scaled by ``min(1, POI / sum of storage power_discharge_max)``, so
+    storage components share the POI once. A generator sharing the POI with storage is scaled,
+    per season, over the RA hours in the simulation by
 
         ratio = sum_h min(P_h, max(POI - A_h, 0)) / sum_h min(P_h, POI)
 
