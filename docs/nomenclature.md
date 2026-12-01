@@ -280,7 +280,7 @@ Region data YAML keys (`hercules/analysis/regions/<region>.yaml`): `seasons` (mo
 `data_files`; MISO also has `sources`, `market_time_offset_hours` and
 `RA_hours_coverage_utc`.
 
-ENPAX case block fields (written by `hercules.analysis.enpax`):
+ENPAX/ProFAST case block fields (written by `hercules.analysis.enpax_profast`):
 
 | Name | Applies to | Description |
 |---|---|---|

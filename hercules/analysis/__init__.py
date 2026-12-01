@@ -5,4 +5,12 @@ the simulation are read from the logged output, never reconstructed. Columns add
 prefixed ``analysis.``.
 """
 
-from . import capacity_market, energy_market, enpax, plotting, regions, storage, utilities
+from . import (
+    capacity_market,
+    energy_market,
+    enpax_profast,
+    plotting,
+    regions,
+    storage,
+    utilities,
+)

@@ -1,8 +1,8 @@
-"""Tests for hercules.analysis.enpax."""
+"""Tests for hercules.analysis.enpax_profast."""
 
 import pytest
 import yaml
-from hercules.analysis import enpax
+from hercules.analysis import enpax_profast
 
 from tests.test_inputs.analysis_output import build_hercules_output
 
@@ -31,7 +31,7 @@ H_DICT = {
 }
 
 
-def test_build_and_write_enpax_case(tmp_path):
+def test_build_and_write_enpax_profast_case(tmp_path):
     # Two hours (annualized x 4380): solar 0.8 MWh at RT 10 $/MWh; battery discharges 0.5 MWh,
     # all cleared DA at 40 $/MWh.
     ho = build_hercules_output(
@@ -46,7 +46,7 @@ def test_build_and_write_enpax_case(tmp_path):
         H_DICT,
         dt=3600.0,
     )
-    case = enpax.write_enpax_case_yaml(ho, tmp_path / "case.yaml", REGION, 1)
+    case = enpax_profast.write_enpax_profast_case_yaml(ho, tmp_path / "case.yaml", REGION, 1)
     with open(tmp_path / "case.yaml") as f:
         assert yaml.safe_load(f) == case
 

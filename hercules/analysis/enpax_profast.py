@@ -1,8 +1,8 @@
 """Hand-off of one Hercules simulation to the ENPAX cost and ProFAST finance workflow.
 
 Builds the case block (``plant`` and ``components``) from POI-limited energy, revenue and
-component ratings. Collating cases and sites happens outside Hercules. Does not import
-``enpax``.
+component ratings. Ratings feed ENPAX; energy and revenue go to ProFAST. Collating cases and
+sites happens outside Hercules. Does not import ``enpax``.
 """
 
 import yaml
@@ -11,7 +11,7 @@ from hercules.analysis import capacity_market, energy_market, storage, utilities
 from hercules.analysis.regions import miso
 from hercules.hercules_output import HerculesOutput
 
-_ENPAX_TYPE = {
+_ENPAX_PROFAST_TYPE = {
     "SolarPySAMPVWatts": "solar",
     "BatteryDynamic": "battery",
     "BatteryReservoir": "battery",
@@ -19,7 +19,7 @@ _ENPAX_TYPE = {
 }
 
 
-def build_enpax_case(
+def build_enpax_profast_case(
     ho: HerculesOutput,
     region: dict,
     zone,
@@ -27,7 +27,7 @@ def build_enpax_case(
     storage_available_columns: dict[str, str] | None = None,
     hours_per_year: float = utilities.HOURS_PER_YEAR,
 ) -> dict:
-    """Return the ENPAX case block ``{plant, components}`` for one simulation.
+    """Return the ENPAX/ProFAST case block ``{plant, components}`` for one simulation.
 
     Energy and energy revenue use POI-limited power. Energy revenue is two-settlement,
     using ``controller.<component>.power_cleared_DA`` when logged (otherwise all energy settles
@@ -49,7 +49,7 @@ def build_enpax_case(
         dict: Case block with ``plant`` and ``components`` (one entry per component).
 
     Raises:
-        ValueError: If a component type has no ENPAX type.
+        ValueError: If a component type has no ENPAX/ProFAST type.
     """
     utilities._require_default_index(ho)
     h_dict = ho.metadata["h_dict"]
@@ -67,8 +67,8 @@ def build_enpax_case(
 
     for c in utilities._component_names(ho):
         config = h_dict[c]
-        enpax_type = capacity_market._lookup(
-            _ENPAX_TYPE, config["component_type"], "component type for ENPAX"
+        enpax_profast_type = capacity_market._lookup(
+            _ENPAX_PROFAST_TYPE, config["component_type"], "component type for ENPAX/ProFAST"
         )
         power = f"analysis.{c}.power_POI_limited"
         cleared = f"controller.{c}.power_cleared_DA"
@@ -87,8 +87,8 @@ def build_enpax_case(
         else:
             seasonal = capacity_market.compute_capacity_accredited_seasonal_MW(ho, region, c)
 
-        block = {"type": enpax_type}
-        if enpax_type == "solar":
+        block = {"type": enpax_profast_type}
+        if enpax_profast_type == "solar":
             block["DC_capacity_rated_MW"] = float(config["DC_capacity_rated"]) / 1000.0
             block["capacity_rated_MW"] = float(config["capacity_rated"]) / 1000.0
             block["energy_annual_MWh"] = utilities.compute_energy_annual_MWh(
@@ -119,20 +119,22 @@ def build_enpax_case(
     return case
 
 
-def write_enpax_case_yaml(ho: HerculesOutput, filename: str, region: dict, zone, **kwargs) -> dict:
-    """Write the ENPAX case block of one simulation to a YAML file.
+def write_enpax_profast_case_yaml(
+    ho: HerculesOutput, filename: str, region: dict, zone, **kwargs
+) -> dict:
+    """Write the ENPAX/ProFAST case block of one simulation to a YAML file.
 
     Args:
         ho (HerculesOutput): Hercules output.
         filename (str): YAML file to write.
         region (dict): Region data from ``regions.load_region``.
         zone: Zone key in the region's data.
-        **kwargs: Passed to ``build_enpax_case``.
+        **kwargs: Passed to ``build_enpax_profast_case``.
 
     Returns:
         dict: The case block written.
     """
-    case = build_enpax_case(ho, region, zone, **kwargs)
+    case = build_enpax_profast_case(ho, region, zone, **kwargs)
     with open(filename, "w") as f:
         yaml.safe_dump(case, f, sort_keys=False)
     return case

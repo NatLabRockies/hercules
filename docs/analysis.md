@@ -1,9 +1,9 @@
 # Analysis
 
 `hercules.analysis` post-processes one Hercules simulation: POI limiting, energy, revenue,
-storage metrics, accredited capacity, plotting and the ENPAX hand-off. Every public function
-takes a single `HerculesOutput` as its first argument; combining simulations is left to the
-user.
+storage metrics, accredited capacity, plotting and the ENPAX/ProFAST hand-off. Every public
+function takes a single `HerculesOutput` as its first argument; combining simulations is
+left to the user.
 
 ```python
 from hercules import HerculesOutput
@@ -34,9 +34,10 @@ See example 05 (`analyze_outputs.py`) for a complete script.
    proportion to positive power. Component columns are then moved to the POI side with the
    same efficiency, so they sum to the limited export. A warning is raised when the removed
    energy exceeds `warn_fraction` of the exported energy.
-3. **Delivered vs physical.** Energy, revenue, capacity factor, capacity market and ENPAX
-   functions use the POI-limited columns (and add them if missing). Storage metrics use the
-   raw logged signals, since the POI cut does not change what the equipment did.
+3. **Delivered vs physical.** Energy, revenue, capacity factor, capacity market and
+   ENPAX/ProFAST functions use the POI-limited columns (and add them if missing). Storage
+   metrics use the raw logged signals, since the POI cut does not change what the equipment
+   did.
 4. **Names.** Columns added by analysis are prefixed `analysis.`. Function names are
    quantity-first with explicit non-default units (`compute_energy_total_MWh`,
    `compute_revenue_RT_annual`). Power is kW, energy kWh unless suffixed (`_MW`, `_MWh`),

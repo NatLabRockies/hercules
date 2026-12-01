@@ -41,7 +41,7 @@ parts:
     chapters:
     - file: analysis
     - file: analysis_regions
-    - file: analysis_enpax
+    - file: analysis_enpax_profast
   - caption: Inputs
     chapters:
     - file: hercules_input

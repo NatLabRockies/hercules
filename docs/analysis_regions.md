@@ -17,7 +17,7 @@ Paths in `data_files` are relative to the YAML file. The dict is passed to
 
 | Key | Contents |
 |---|---|
-| `name` | Region name (e.g. `MISO`); selects the region's accreditation rules in `enpax` |
+| `name` | Region name (e.g. `MISO`); selects the region's accreditation rules in `enpax_profast` |
 | `sources` | Source and vintage of each table |
 | `seasons` | Months of each season |
 | `zones` | Zone id -> zone attributes (MISO: `subregion` for RA hours, `peak_zone` for peak hours) |

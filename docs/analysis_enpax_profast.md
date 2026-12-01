@@ -1,15 +1,18 @@
-# ENPAX hand-off
+# ENPAX/ProFAST hand-off
 
-`enpax.build_enpax_case(ho, region, zone, price_year=None)` returns the case block that the
-ENPAX cost and ProFAST finance workflow reads for one simulation; `write_enpax_case_yaml`
-writes it to a file. Collating cases and sites is done outside Hercules, and Hercules does
-not import `enpax`.
+`enpax_profast.build_enpax_profast_case(ho, region, zone, price_year=None)` returns the case
+block that the ENPAX cost and ProFAST finance workflow reads for one simulation;
+`write_enpax_profast_case_yaml` writes it to a file. Component ratings feed ENPAX, while
+energy and revenue go directly to ProFAST. Collating cases and sites is done outside
+Hercules, and Hercules does not import `enpax`.
 
 ```python
-from hercules.analysis import enpax
+from hercules.analysis import enpax_profast
 from hercules.analysis.regions import load_region
 
-case = enpax.write_enpax_case_yaml(ho, "case.yaml", load_region("miso"), zone=8)
+case = enpax_profast.write_enpax_profast_case_yaml(
+    ho, "case.yaml", load_region("miso"), zone=8
+)
 ```
 
 There is one entry per component, keyed by component name. PVWatts solar maps to `solar`
