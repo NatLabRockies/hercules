@@ -277,8 +277,8 @@ with logged channels. Dollar amounts end in `_USD`.
 Region data YAML keys (`hercules/analysis/regions/<region>.yaml`): `seasons` (months),
 `zones`, `accreditation_fraction` (by resource class and season),
 `capacity_price_USD_per_MW_day` (by year, zone and season), `peak_block_duration_hours`,
-`data_files`; MISO also has `sources`, `market_time_offset_hours` and
-`RA_hours_coverage_utc`.
+optional `data_files`; MISO also has `sources`, `market_time_offset_hours` and
+`raw_data_urls` (MISO files the time series are built from, by time series name).
 
 ENPAX/ProFAST case block fields (written by `hercules.analysis.enpax_profast`):
 

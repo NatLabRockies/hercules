@@ -44,7 +44,10 @@ dependencies = [
 "retry_requests",
 "electrolyzer",
 "plotly",
-"pyyaml"
+"pyyaml",
+"openpyxl",
+"xlrd",
+"truststore"
 ]
 
 [project.optional-dependencies]
@@ -62,7 +65,7 @@ develop = [
 include = ["hercules*"]
 
 [tool.setuptools.package-data]
-"hercules.analysis.regions" = ["*.yaml", "*_data/*"]
+"hercules.analysis.regions" = ["*.yaml"]
 
 [coverage.run]
 # Coverage.py configuration file

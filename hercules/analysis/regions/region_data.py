@@ -8,7 +8,8 @@ import yaml
 def load_region(name_or_path: str) -> dict:
     """Load region data from a built-in name (e.g. ``"miso"``) or a YAML file path.
 
-    Paths under ``data_files`` are resolved relative to the YAML file.
+    Paths under the optional ``data_files`` are resolved relative to the YAML file; for
+    MISO they replace the time series built from ``raw_data_urls``.
 
     Args:
         name_or_path (str): Built-in region name or path to a region YAML file.

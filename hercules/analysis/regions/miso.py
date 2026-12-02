@@ -1,7 +1,7 @@
 """MISO rules applied after the simulation: RA hours, peak blocks, shared-POI accreditation.
 
-MISO data lives in ``miso.yaml``; region-agnostic capacity math lives in
-``capacity_market``.
+MISO data lives in ``miso.yaml`` and the time series built by ``miso_data``;
+region-agnostic capacity math lives in ``capacity_market``.
 """
 
 import datetime
@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from hercules.analysis import capacity_market
+from hercules.analysis.regions import miso_data
 from hercules.analysis.regions.region_data import load_region
 from hercules.analysis.utilities import _component_names, _get_column, _require_default_index
 from hercules.hercules_output import HerculesOutput
@@ -43,7 +44,7 @@ def add_is_peak_column(ho: HerculesOutput, zone: int, region: dict | None = None
     _require_default_index(ho)
     region = region or load_region("miso")
     peak_zone = _zone_info(region, zone)["peak_zone"]
-    peaks = pd.read_feather(region["data_files"]["daily_peak_hours"])
+    peaks = pd.read_feather(miso_data._get_data_file(region, "daily_peak_hours"))
     starts = pd.DatetimeIndex(peaks.loc[peaks["zone"] == peak_zone, "time_utc"]).sort_values()
     if starts.empty:
         raise ValueError(f"No peak-load times for peak zone '{peak_zone}'.")
@@ -73,7 +74,7 @@ def add_RA_hour_columns(
     """Add MISO RA-hour columns for the zone's subregion, held over each clock hour.
 
     Adds ``analysis.season`` (from the date in MISO market time) and ``analysis.RA_hour``
-    and ``analysis.AAOC_hour`` (0/1, NaN outside ``RA_hours_coverage_utc``).
+    and ``analysis.AAOC_hour`` (0/1, NaN outside the hours covered by the RA-hour files).
 
     Args:
         ho (HerculesOutput): Hercules output.
@@ -93,13 +94,10 @@ def add_RA_hour_columns(
     month_season = {m: season for season, months in region["seasons"].items() for m in months}
     ho.df["analysis.season"] = local.month.map(month_season).to_numpy()
 
-    flagged = pd.read_csv(region["data_files"]["RA_hours"])
-    flagged = flagged[flagged["subregion"] == subregion]
+    flags = pd.read_feather(miso_data._get_data_file(region, "RA_hours")).set_index("time_utc")
+    flags.index = flags.index.as_unit("ns")
     for hour_type in ("RA", "AAOC"):
-        times = pd.to_datetime(flagged.loc[flagged["hour_type"] == hour_type, "time_utc"], utc=True)
-        values = hours.isin(pd.DatetimeIndex(times).as_unit("ns")).astype(float)
-        start, end = (pd.Timestamp(t) for t in region["RA_hours_coverage_utc"][hour_type])
-        values[(hours < start) | (hours >= end)] = np.nan
+        values = flags[f"{hour_type}_{subregion}"].reindex(hours).to_numpy()
         ho.df[f"analysis.{hour_type}_hour"] = values
     return ho
 
@@ -165,7 +163,7 @@ def compute_capacity_accredited_seasonal_MW(
     add_RA_hour_columns(ho, zone, region)
     if ho.df["analysis.RA_hour"].isna().any():
         raise ValueError(
-            "RA-hour data does not cover the whole simulation (see RA_hours_coverage_utc)."
+            "RA-hour data does not cover the whole simulation (add RA-hour files to raw_data_urls)."
         )
     in_RA_hour = ho.df["analysis.RA_hour"].to_numpy() == 1
     generators = [c for c, resource_class in classes.items() if resource_class in ("solar", "wind")]
