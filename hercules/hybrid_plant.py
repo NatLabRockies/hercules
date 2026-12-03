@@ -168,21 +168,20 @@ class HybridPlant:
         Returns:
             dict: Updated simulation dictionary.
         """
-        name = component.component_name
-        external = h_dict[name]
+        external = h_dict[component.component_name]
         internal = dict(external)
         if "power_setpoint" in external:
             internal["power_setpoint"] = -external["power_setpoint"]
-        h_dict[name] = internal
+        h_dict[component.component_name] = internal
 
         h_dict = component.step(h_dict)
 
-        internal = h_dict[name]
+        internal = h_dict[component.component_name]
         for key in component.consumer_sign_outputs:
             internal[key] = -internal[key]
         internal.pop("power_setpoint", None)
         external.update(internal)
-        h_dict[name] = external
+        h_dict[component.component_name] = external
         return h_dict
 
     def compute_plant_level_outputs(self, h_dict):

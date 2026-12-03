@@ -306,14 +306,11 @@ class HerculesModel:
         # Create data group
         data_group = self.hdf5_file.create_group("data")
 
-        # Every simulation step is logged
-        total_rows = self.n_steps
-
         # Set compression parameters based on configuration
         if self.use_compression:
             # Optimized compression with chunking for better performance
             # Ensure chunk size doesn't exceed dataset size
-            chunk_size = min(1000, self.buffer_size, total_rows)
+            chunk_size = min(1000, self.buffer_size, self.n_steps)
             compression_params = {
                 "compression": "gzip",
                 "compression_opts": 6,  # Higher compression level
@@ -324,14 +321,14 @@ class HerculesModel:
 
         self.hdf5_datasets["time"] = data_group.create_dataset(
             "time",
-            shape=(total_rows,),
+            shape=(self.n_steps,),
             dtype=hercules_time_type,
             **compression_params,
         )
 
         self.hdf5_datasets["step"] = data_group.create_dataset(
             "step",
-            shape=(total_rows,),
+            shape=(self.n_steps,),
             dtype=np.int32,
             **compression_params,
         )
@@ -340,7 +337,7 @@ class HerculesModel:
         for name in ("plant_power_bus", "plant_power_export", "plant_locally_generated_power"):
             self.hdf5_datasets[name] = data_group.create_dataset(
                 name,
-                shape=(total_rows,),
+                shape=(self.n_steps,),
                 dtype=hercules_float_type,
                 **compression_params,
             )
@@ -364,7 +361,7 @@ class HerculesModel:
                             dataset_name = f"{component_name}.{channel_name}.{index:03d}"
                             self.hdf5_datasets[dataset_name] = components_group.create_dataset(
                                 dataset_name,
-                                shape=(total_rows,),
+                                shape=(self.n_steps,),
                                 dtype=hercules_float_type,
                                 **compression_params,
                             )
@@ -392,7 +389,7 @@ class HerculesModel:
                                 dataset_name = f"{component_name}.{c}.{i:03d}"
                                 self.hdf5_datasets[dataset_name] = components_group.create_dataset(
                                     dataset_name,
-                                    shape=(total_rows,),
+                                    shape=(self.n_steps,),
                                     dtype=hercules_float_type,
                                     **compression_params,
                                 )
@@ -401,7 +398,7 @@ class HerculesModel:
                             dataset_name = f"{component_name}.{c}"
                             self.hdf5_datasets[dataset_name] = components_group.create_dataset(
                                 dataset_name,
-                                shape=(total_rows,),
+                                shape=(self.n_steps,),
                                 dtype=hercules_float_type,
                                 **compression_params,
                             )
@@ -415,7 +412,7 @@ class HerculesModel:
                         dataset_name = f"{component_name}.{unit_name}.{c}"
                         self.hdf5_datasets[dataset_name] = components_group.create_dataset(
                             dataset_name,
-                            shape=(total_rows,),
+                            shape=(self.n_steps,),
                             dtype=hercules_float_type,
                             **compression_params,
                         )
@@ -433,7 +430,7 @@ class HerculesModel:
                     dataset_name = f"external_signals.{signal_name}"
                     self.hdf5_datasets[dataset_name] = external_signals_group.create_dataset(
                         dataset_name,
-                        shape=(total_rows,),
+                        shape=(self.n_steps,),
                         dtype=hercules_float_type,
                         **compression_params,
                     )
@@ -708,12 +705,8 @@ class HerculesModel:
         self.data_buffers["step"][self.buffer_row] = self.h_dict["step"]
 
         # Buffer plant-level outputs
-        plant = self.h_dict["plant"]
-        self.data_buffers["plant_power_bus"][self.buffer_row] = plant["power_bus"]
-        self.data_buffers["plant_power_export"][self.buffer_row] = plant["power_export"]
-        self.data_buffers["plant_locally_generated_power"][self.buffer_row] = plant[
-            "locally_generated_power"
-        ]
+        for key in ("power_bus", "power_export", "locally_generated_power"):
+            self.data_buffers[f"plant_{key}"][self.buffer_row] = self.h_dict["plant"][key]
 
         # Buffer component outputs
         for component_name in self.hybrid_plant.component_names:
