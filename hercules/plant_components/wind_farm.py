@@ -319,9 +319,8 @@ class WindFarm(ComponentBase):
         self.floris_update_steps = max(1, int(self.floris_update_time / self.dt))
 
         # Determine update step cadence and indices to evaluate FLORIS
-        update_steps = self.floris_update_steps
         n_steps = len(self.ws_mat_mean)
-        eval_indices = np.arange(update_steps - 1, n_steps, update_steps)
+        eval_indices = np.arange(self.floris_update_steps - 1, n_steps, self.floris_update_steps)
         # Ensure at least the final time is evaluated
         if eval_indices.size == 0:
             eval_indices = np.array([n_steps - 1])
@@ -338,18 +337,18 @@ class WindFarm(ComponentBase):
             return circmean(arr_1d[start : idx + 1], high=360.0, low=0.0, nan_policy="omit")
 
         ws_eval = np.array(
-            [window_mean(self.ws_mat_mean, i, update_steps) for i in eval_indices],
+            [window_mean(self.ws_mat_mean, i, self.floris_update_steps) for i in eval_indices],
             dtype=hercules_float_type,
         )
         wd_eval = np.array(
-            [window_circmean(self.wd_mat_mean, i, update_steps) for i in eval_indices],
+            [window_circmean(self.wd_mat_mean, i, self.floris_update_steps) for i in eval_indices],
             dtype=hercules_float_type,
         )
         if np.isscalar(self.ti_mat_mean):
             ti_eval = self.ti_mat_mean * np.ones_like(ws_eval, dtype=hercules_float_type)
         else:
             ti_eval = np.array(
-                [window_mean(self.ti_mat_mean, i, update_steps) for i in eval_indices],
+                [window_mean(self.ti_mat_mean, i, self.floris_update_steps) for i in eval_indices],
                 dtype=hercules_float_type,
             )
 
