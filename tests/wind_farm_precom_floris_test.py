@@ -374,9 +374,9 @@ def test_wind_farm_precom_floris_time_utc_reconstruction():
                 step_data = np.array([0, 1, 2, 3], dtype=np.int32)
                 data.create_dataset("step", data=step_data)
 
-                # Create a minimal plant_power dataset
-                plant_power = np.array([1000.0, 1100.0, 1200.0, 1300.0])
-                data.create_dataset("plant_power", data=plant_power)
+                # Create a minimal plant_power_export dataset
+                plant_power_export = np.array([1000.0, 1100.0, 1200.0, 1300.0])
+                data.create_dataset("plant_power_export", data=plant_power_export)
 
                 # Create plant_locally_generated_power dataset
                 plant_locally_generated_power = np.array([1000.0, 1100.0, 1200.0, 1300.0])

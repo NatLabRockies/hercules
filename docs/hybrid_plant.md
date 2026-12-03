@@ -34,7 +34,7 @@ The YAML key for each section is a user-chosen `component_name` and is not requi
 
 Each step `HybridPlant` computes (see [Nomenclature](nomenclature.md)):
 
-- `plant.power`: sum of all component `power`.
+- `plant.power_export`: power at the POI, positive when exporting. No losses are modeled between components and the POI, so this is the sum of all component `power`.
 - `plant.locally_generated_power`: sum of generator `power`.
 
 ## Sign Convention

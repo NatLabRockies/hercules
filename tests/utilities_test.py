@@ -621,7 +621,7 @@ def test_read_hercules_hdf5_external_signals():
             f["data/clock_time"] = np.array([0.0, 1.0, 2.0])
 
             # Add plant data
-            f["data/plant_power"] = np.array([100, 200, 300])
+            f["data/plant_power_export"] = np.array([100, 200, 300])
             f["data/plant_locally_generated_power"] = np.array([90, 180, 270])
 
             # Add components group (required)

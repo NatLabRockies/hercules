@@ -188,7 +188,8 @@ class HybridPlant:
         Args:
             h_dict (dict): Dictionary containing simulation state with component power outputs.
         """
-        h_dict["plant"]["power"] = np.sum(
+        # No losses are modeled between components and the POI (AI)
+        h_dict["plant"]["power_export"] = np.sum(
             [h_dict[component_name]["power"] for component_name in self.component_names]
         )
 

@@ -24,7 +24,7 @@ flowchart LR
         ELEC["electrolyzer<br/>power (negative)<br/>power_allocated"]
     end
 
-    BUS["Bus<br/>plant.power<br/>plant.locally_generated_power"]
+    POI["POI (no losses modeled)<br/>plant.power_export<br/>plant.locally_generated_power"]
     GRID["Grid"]
 
     HYCON -- "turbine_power_setpoints" --> WIND
@@ -33,14 +33,14 @@ flowchart LR
     HYCON -- "power_setpoint(s)" --> THERM
     HYCON -- "power_setpoint" --> ELEC
 
-    WIND --> BUS
-    SOLAR --> BUS
-    BATT <--> BUS
-    THERM --> BUS
-    ELEC <--> BUS
-    BUS <--> GRID
+    WIND --> POI
+    SOLAR --> POI
+    BATT <--> POI
+    THERM --> POI
+    ELEC <--> POI
+    POI <--> GRID
 
-    BUS -. "read back" .-> HYCON
+    POI -. "read back" .-> HYCON
 ```
 
 Hycon writes setpoints (solid arrows from Hycon). Hercules computes everything else
@@ -60,7 +60,7 @@ The full logged name is `<component>.<name>`, e.g. `solar_farm.power_hypothetica
 - **`<quantity>`**: what is measured, e.g. `power`, `energy`, `capacity`, `SOC`,
   `efficiency`, `startup_time`, `wind_speed`.
 - **`<qualifier>`**: refines the quantity and always comes after it, e.g. `_hypothetical`,
-  `_setpoint`, `_max`, `_min`, `_rated`, `_hot`.
+  `_setpoint`, `_max`, `_min`, `_rated`, `_export`, `_hot`.
 - **`<unit>`**: only for non-default units (see below).
 
 Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
@@ -85,7 +85,10 @@ Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
    `DC_power` is the rate of change of stored energy and is what drives SOC.
 6. **Sign convention** (see below): generator sign outside components.
 7. **Plant level.** Hercules computes these each step; none are setpoints.
-   - `plant.power`: sum of all `component.power`.
+   - `plant.power_export`: power at the point of interconnection (POI), positive when
+     exporting and negative when importing. No losses are modeled between components
+     and the POI, so this is currently the sum of all `component.power`. A bus-side
+     quantity (`plant.power_bus`) may be added when losses are introduced.
    - `plant.locally_generated_power`: sum of `power` over `generator` components only.
      Storage and load components use it to avoid drawing from the grid.
 8. **Controller-internal quantities are out of scope**, e.g. how much battery charging
@@ -142,7 +145,7 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
 | Name | Kind | Description |
 |---|---|---|
 | `plant.interconnect_limit` | input | POI limit in kW (not enforced by Hercules) |
-| `plant.power` | output | Sum of component `power` |
+| `plant.power_export` | output | Power at the POI (currently the sum of component `power`) |
 | `plant.locally_generated_power` | output | Sum of generator `power` |
 | `n_components` | metadata | Number of components |
 
@@ -246,6 +249,7 @@ error that names the replacement.
 
 | Old | New |
 |---|---|
+| `plant.power` (HDF5 `plant_power`) | `plant.power_export` (HDF5 `plant_power_export`) |
 | `eta_bus_to_poi`, `efficiency_bus_to_poi` | (removed, bus-to-POI losses not modeled) |
 | `power_hyp`, `DC_power_hyp`, `turbine_powers_hyp` (names used in issue #279) | `power_hypothetical`, `DC_power_hypothetical`, `turbine_powers_hypothetical` |
 | `output_file` | `output_filename` |

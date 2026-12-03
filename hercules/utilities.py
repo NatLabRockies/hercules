@@ -872,7 +872,12 @@ def read_hercules_hdf5(filename):
         data["time_utc"] = starttime_utc + time
 
         # Read plant data
-        data["plant.power"] = f["data/plant_power"][:]
+        if "plant_power_export" not in f["data"]:
+            raise ValueError(
+                f"{filename} was written by Hercules before v3 (no plant_power_export dataset); "
+                "rerun the simulation with the current version."
+            )
+        data["plant.power_export"] = f["data/plant_power_export"][:]
         data["plant.locally_generated_power"] = f["data/plant_locally_generated_power"][:]
 
         # Read component data

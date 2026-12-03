@@ -171,7 +171,7 @@ def test_custom_component_name_passed_through():
 
 def test_battery_sign_convention():
     """Battery power is discharge-positive outside the component, the controller setpoint is
-    left untouched, and plant.power sums component power."""
+    left untouched, and plant.power_export sums component power."""
     test_h_dict = copy.deepcopy(h_dict_battery)
     test_h_dict["battery"]["allow_grid_power_consumption"] = True
     test_h_dict["battery"]["roundtrip_efficiency"] = 0.8
@@ -184,7 +184,7 @@ def test_battery_sign_convention():
     assert test_h_dict["battery"]["power_setpoint"] == 10.0
     assert test_h_dict["battery"]["power"] == pytest.approx(10.0)
     assert test_h_dict["battery"]["DC_power"] == pytest.approx(10.0)
-    assert test_h_dict["plant"]["power"] == pytest.approx(10.0)
+    assert test_h_dict["plant"]["power_export"] == pytest.approx(10.0)
 
     # Charge 10 kW: roundtrip losses applied on charging
     test_h_dict["battery"]["power_setpoint"] = -10.0
@@ -192,4 +192,4 @@ def test_battery_sign_convention():
     assert test_h_dict["battery"]["power_setpoint"] == -10.0
     assert test_h_dict["battery"]["power"] == pytest.approx(-10.0)
     assert test_h_dict["battery"]["DC_power"] == pytest.approx(-8.0)
-    assert test_h_dict["plant"]["power"] == pytest.approx(-10.0)
+    assert test_h_dict["plant"]["power_export"] == pytest.approx(-10.0)

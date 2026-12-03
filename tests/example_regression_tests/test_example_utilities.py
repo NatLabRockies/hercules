@@ -250,7 +250,9 @@ def verify_outputs(
             )
 
     # Test that the final plant power has not changed much
-    np.testing.assert_allclose(df["plant.power"].iloc[-1], expected_final_plant_power, atol=15)
+    np.testing.assert_allclose(
+        df["plant.power_export"].iloc[-1], expected_final_plant_power, atol=15
+    )
 
 
 def verify_plot_script(temp_dir, original_cwd, example_dir, plot_script_file):

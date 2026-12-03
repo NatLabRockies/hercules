@@ -19,7 +19,7 @@ hercules_output.h5
 ├── data/
 │   ├── time                    # Simulation time points (seconds)
 │   ├── step                    # Simulation step numbers
-│   ├── plant_power             # Sum of component power (kW)
+│   ├── plant_power_export      # Power at the POI, sum of component power (kW)
 │   ├── plant_locally_generated_power  # Sum of generator power (kW)
 │   ├── components/
 │   │   ├── wind_farm.power                   # Wind farm power output
@@ -86,7 +86,7 @@ df_time_range = read_hercules_hdf5_subset(
 
 # Combine both filters
 df_filtered = read_hercules_hdf5_subset(
-    "outputs/hercules_output.h5", columns=["plant.power"], time_range=(0, 3600)
+    "outputs/hercules_output.h5", columns=["plant.power_export"], time_range=(0, 3600)
 )
 ```
 
