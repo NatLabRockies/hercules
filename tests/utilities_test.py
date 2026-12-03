@@ -478,18 +478,15 @@ def test_load_hercules_input_old_names_raise():
         load_hercules_input_from_dict(config)
 
 
-def test_load_hercules_input_eta_bus_to_poi_validation():
-    """plant.efficiency_bus_to_poi must be in (0, 1]."""
+def test_load_hercules_input_efficiency_bus_to_poi_removed():
+    """plant.efficiency_bus_to_poi was removed and is rejected with a clear error."""
     config = {
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T01:00:00Z",
         "plant": {"interconnect_limit": 30000.0, "efficiency_bus_to_poi": 0.97},
     }
-    assert load_hercules_input_from_dict(config)["plant"]["efficiency_bus_to_poi"] == 0.97
-
-    config["plant"]["efficiency_bus_to_poi"] = 1.2
-    with pytest.raises(ValueError, match="efficiency_bus_to_poi"):
+    with pytest.raises(ValueError, match="efficiency_bus_to_poi.*removed"):
         load_hercules_input_from_dict(config)
 
 
@@ -624,8 +621,7 @@ def test_read_hercules_hdf5_external_signals():
             f["data/clock_time"] = np.array([0.0, 1.0, 2.0])
 
             # Add plant data
-            f["data/plant_power_bus"] = np.array([100, 200, 300])
-            f["data/plant_power_export"] = np.array([100, 200, 300])
+            f["data/plant_power"] = np.array([100, 200, 300])
             f["data/plant_locally_generated_power"] = np.array([90, 180, 270])
 
             # Add components group (required)

@@ -250,8 +250,7 @@ def test_log_data_to_hdf5():
     expected_datasets = {
         "time",
         "step",
-        "plant_power_bus",
-        "plant_power_export",
+        "plant_power",
         "plant_locally_generated_power",
         "solar_farm.power",
     }
@@ -269,7 +268,7 @@ def test_log_data_to_hdf5():
     # Check that data was written correctly
     assert hmodel.hdf5_datasets["time"][0] == 5.0
     assert hmodel.hdf5_datasets["step"][0] == 5
-    assert hmodel.hdf5_datasets["plant_power_bus"][0] > 0
+    assert hmodel.hdf5_datasets["plant_power"][0] > 0
     assert hmodel.hdf5_datasets["solar_farm.power"][0] > 0
 
     # Clean up
@@ -364,7 +363,7 @@ def test_log_data_to_hdf5_with_wind_farm_arrays():
     expected_datasets = {
         "time",
         "step",
-        "plant_power_bus",
+        "plant_power",
         "plant_locally_generated_power",
         "wind_farm.power",
         "wind_farm.turbine_powers.000",
@@ -388,7 +387,7 @@ def test_log_data_to_hdf5_with_wind_farm_arrays():
     assert hmodel.hdf5_datasets["time"][0] == 5.0
     assert hmodel.hdf5_datasets["step"][0] == 5
     assert hmodel.hdf5_datasets["wind_farm.power"][0] > 0
-    assert hmodel.hdf5_datasets["plant_power_bus"][0] > 0
+    assert hmodel.hdf5_datasets["plant_power"][0] > 0
     assert hmodel.hdf5_datasets["plant_locally_generated_power"][0] > 0
 
     # Verify that turbine_powers array is handled correctly

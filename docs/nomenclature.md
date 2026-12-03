@@ -24,9 +24,7 @@ flowchart LR
         ELEC["electrolyzer<br/>power (negative)<br/>power_allocated"]
     end
 
-    BUS["LV bus<br/>plant.power_bus<br/>plant.locally_generated_power"]
-    LOSS["η = plant.efficiency_bus_to_poi<br/>(applied in both directions)"]
-    POI["POI<br/>plant.power_export"]
+    BUS["Bus<br/>plant.power<br/>plant.locally_generated_power"]
     GRID["Grid"]
 
     HYCON -- "turbine_power_setpoints" --> WIND
@@ -40,12 +38,9 @@ flowchart LR
     BATT <--> BUS
     THERM --> BUS
     ELEC <--> BUS
-    BUS <--> LOSS
-    LOSS <--> POI
-    POI <--> GRID
+    BUS <--> GRID
 
     BUS -. "read back" .-> HYCON
-    POI -. "read back" .-> HYCON
 ```
 
 Hycon writes setpoints (solid arrows from Hycon). Hercules computes everything else
@@ -65,7 +60,7 @@ The full logged name is `<component>.<name>`, e.g. `solar_farm.power_hypothetica
 - **`<quantity>`**: what is measured, e.g. `power`, `energy`, `capacity`, `SOC`,
   `efficiency`, `startup_time`, `wind_speed`.
 - **`<qualifier>`**: refines the quantity and always comes after it, e.g. `_hypothetical`,
-  `_setpoint`, `_max`, `_min`, `_rated`, `_bus`, `_export`, `_hot`.
+  `_setpoint`, `_max`, `_min`, `_rated`, `_hot`.
 - **`<unit>`**: only for non-default units (see below).
 
 Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
@@ -78,7 +73,7 @@ Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
    - Battery: `power` is AC at the PCS output; `DC_power` is DC at the battery
      terminals.
 2. **`<component>.power` is the actual power** the component delivers to (or draws
-   from) the LV bus, after curtailment and setpoint limits.
+   from) the bus, after curtailment and setpoint limits.
 3. **`_hypothetical` marks uncurtailed power.** It is what the resource
    would produce with no curtailment, so `power <= power_hypothetical`. Currently only wind and
    solar report `_hypothetical` quantities; other components may add them later.
@@ -90,23 +85,9 @@ Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
    `DC_power` is the rate of change of stored energy and is what drives SOC.
 6. **Sign convention** (see below): generator sign outside components.
 7. **Plant level.** Hercules computes these each step; none are setpoints.
-   - `plant.power_bus`: sum of all `component.power` on the LV bus, before losses.
+   - `plant.power`: sum of all `component.power`.
    - `plant.locally_generated_power`: sum of `power` over `generator` components only.
      Storage and load components use it to avoid drawing from the grid.
-   - `plant.efficiency_bus_to_poi` (η): constant electrical efficiency of a single pass
-     between the LV bus and the point of interconnection (POI), applied in whichever
-     direction power flows (not a round-trip efficiency). It lumps LV AC ohmic losses, the
-     MV transformer, MV line losses, the HV transformer and the gen-tie. Optional
-     input, default 1.0, must satisfy 0 < η ≤ 1.
-   - `plant.power_export`: power at the POI, positive when exporting:
-
-     $$
-     P_{export} =
-     \begin{cases}
-     \eta \, P_{bus} & P_{bus} \ge 0 \\
-     P_{bus} / \eta & P_{bus} < 0
-     \end{cases}
-     $$
 8. **Controller-internal quantities are out of scope**, e.g. how much battery charging
    comes from solar versus the grid is tracked inside Hycon.
 
@@ -144,7 +125,7 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
 
 - **Acronyms are uppercase**: `AC`, `DC`, `SOC`, `SOH`, `DNI`, `POA`, `AOI`, `GHI`,
   `DHI`, `HHV`, `H2`, `MFR`, `POI`.
-- **Spell out `efficiency`** in names (`efficiency_bus_to_poi`, `efficiency_charge`);
+- **Spell out `efficiency`** in names (`roundtrip_efficiency`, `generator_efficiency`);
   do not use `eta`. The symbol η may still be used in equations.
 - **Arrays are plural**: `turbine_powers`, `turbine_power_setpoints`,
   `wind_speeds_background`, `power_setpoints`.
@@ -161,10 +142,8 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
 | Name | Kind | Description |
 |---|---|---|
 | `plant.interconnect_limit` | input | POI limit in kW (not enforced by Hercules) |
-| `plant.efficiency_bus_to_poi` | input | Bus-to-POI efficiency, default 1.0 |
-| `plant.power_bus` | output | Sum of component `power` |
+| `plant.power` | output | Sum of component `power` |
 | `plant.locally_generated_power` | output | Sum of generator `power` |
-| `plant.power_export` | output | Power at the POI |
 | `n_components` | metadata | Number of components |
 
 ### Wind (`WindFarm`, `WindFarmSCADAPower`)
@@ -267,8 +246,7 @@ error that names the replacement.
 
 | Old | New |
 |---|---|
-| `plant.power` (HDF5 `plant_power`) | `plant.power_bus` (HDF5 `plant_power_bus`) |
-| `eta_bus_to_poi` (name used in issue #279) | `efficiency_bus_to_poi` |
+| `eta_bus_to_poi`, `efficiency_bus_to_poi` | (removed, bus-to-POI losses not modeled) |
 | `power_hyp`, `DC_power_hyp`, `turbine_powers_hyp` (names used in issue #279) | `power_hypothetical`, `DC_power_hypothetical`, `turbine_powers_hypothetical` |
 | `output_file` | `output_filename` |
 | `logging.log_file`, `log_file_name` | `log_filename` |
