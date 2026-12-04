@@ -166,6 +166,8 @@ def compute_capacity_accredited_seasonal_MW(
             "RA-hour data does not cover the whole simulation (add RA-hour files to raw_data_urls)."
         )
     in_RA_hour = ho.df["analysis.RA_hour"].to_numpy() == 1
+    if not in_RA_hour.any():
+        return seasonal
     generators = [c for c, resource_class in classes.items() if resource_class in ("solar", "wind")]
     frame = pd.DataFrame(
         {g: _get_column(ho, f"{g}.power_hypothetical")[in_RA_hour] for g in generators}

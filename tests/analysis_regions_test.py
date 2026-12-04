@@ -162,6 +162,17 @@ def test_miso_shared_POI_outside_RA_coverage_raises(tmp_path):
         miso.compute_capacity_accredited_seasonal_MW(ho, 8, "solar", _miso_region(tmp_path))
 
 
+def test_miso_shared_POI_no_RA_hours_keeps_class_value(tmp_path):
+    # A covered hour that is not an RA hour keeps the class-level value without needing
+    # solar.power_hypothetical.
+    start = pd.Timestamp("2023-06-19T10:00Z").timestamp()
+    ho = build_hercules_output(tmp_path, {"solar.power": [0.0]}, H_DICT, starttime_utc=start)
+    region = _miso_region(tmp_path)
+    solar = miso.compute_capacity_accredited_seasonal_MW(ho, 8, "solar", region)
+    fractions = region["accreditation_fraction"]["solar"]
+    assert solar["summer"] == pytest.approx(fractions["summer"] * 0.1)
+
+
 def test_miso_data_readers(tmp_path):
     # Small files laid out like MISO's: 2023-06-19 15:00 EST (20:00 UTC) is a south RA hour
     # in a file without AAOC columns; zone LRZ8_9_10 peaks at hour ending 17 EST
