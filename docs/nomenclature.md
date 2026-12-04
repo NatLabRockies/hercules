@@ -250,7 +250,7 @@ error that names the replacement.
 | Old | New |
 |---|---|
 | `plant.power` (HDF5 `plant_power`) | `plant.power_export` (HDF5 `plant_power_export`) |
-| `eta_bus_to_poi`, `efficiency_bus_to_poi` | (removed, bus-to-POI losses not modeled) |
+| `eta_bus_to_poi`, `efficiency_bus_to_poi` | (removed, bus-to-POI losses not currently modeled) |
 | `power_hyp`, `DC_power_hyp`, `turbine_powers_hyp` (names used in issue #279) | `power_hypothetical`, `DC_power_hypothetical`, `turbine_powers_hypothetical` |
 | `output_file` | `output_filename` |
 | `logging.log_file`, `log_file_name` | `log_filename` |
