@@ -76,3 +76,42 @@ python -m hercules.analysis.regions.miso_data my_miso.yaml --force  # edited cop
 If a download fails (e.g. a blocked network), the error lists each file and where to save
 it; files already in `raw/` are not downloaded again. MISO renames its current-year load
 file (`dfal_HIST`) daily, so only year-end (`YYYY1231`) files are listed.
+
+#### Data directory (`HERCULES_DATA_DIR`)
+
+The environment variable `HERCULES_DATA_DIR` sets where the time series are kept, in place
+of `~/.cache/hercules`. Each region uses its own subfolder:
+
+```text
+$HERCULES_DATA_DIR/
+  miso/
+    raw/                        # downloaded MISO files
+    miso_RA_hours.ftr
+    miso_daily_peak_hours.ftr
+    manifest.json               # raw_data_urls the time series were built from
+```
+
+This is useful when the home directory is small or not shared, for example on an HPC
+cluster where compute nodes have no internet access. Build the data once on a login node
+into a shared project folder, then point every job at it:
+
+```bash
+# Login node (has internet access)
+export HERCULES_DATA_DIR=/projects/my_project/hercules_data
+python -m hercules.analysis.regions.miso_data
+
+# Job script on a compute node
+export HERCULES_DATA_DIR=/projects/my_project/hercules_data
+python my_analysis.py
+```
+
+It can also be set in Python, before the first MISO call:
+
+```python
+import os
+
+os.environ["HERCULES_DATA_DIR"] = "/projects/my_project/hercules_data"
+```
+
+To point a single time series at a specific file instead, add `data_files` to an edited
+copy of `miso.yaml` (e.g. `data_files: {RA_hours: my_RA_hours.ftr}`, relative to the YAML).
