@@ -334,7 +334,7 @@ class HerculesModel:
         )
 
         # Create plant-level datasets
-        for name in ("plant_power_bus", "plant_power_export", "plant_locally_generated_power"):
+        for name in ("plant_power_export", "plant_locally_generated_power"):
             self.hdf5_datasets[name] = data_group.create_dataset(
                 name,
                 shape=(self.n_steps,),
@@ -698,7 +698,6 @@ class HerculesModel:
 
         # Buffer plant-level outputs
         plant = self.h_dict["plant"]
-        self.data_buffers["plant_power_bus"][self.buffer_row] = plant["power_bus"]
         self.data_buffers["plant_power_export"][self.buffer_row] = plant["power_export"]
         self.data_buffers["plant_locally_generated_power"][self.buffer_row] = plant[
             "locally_generated_power"

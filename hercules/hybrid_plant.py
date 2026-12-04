@@ -80,8 +80,6 @@ class HybridPlant:
             if obj.component_category == "generator"
         ]
 
-        self.efficiency_bus_to_poi = h_dict["plant"].get("efficiency_bus_to_poi", 1.0)
-
     def add_plant_metadata_to_h_dict(self, h_dict):
         """Add plant component metadata to the h_dict.
 
@@ -95,7 +93,6 @@ class HybridPlant:
         h_dict["component_names"] = self.component_names
         h_dict["generator_names"] = self.generator_names
         h_dict["n_components"] = self.n_components
-        h_dict["plant"]["efficiency_bus_to_poi"] = self.efficiency_bus_to_poi
 
         for component_name in self.component_names:
             component = self.component_objects[component_name]
@@ -191,16 +188,10 @@ class HybridPlant:
         Args:
             h_dict (dict): Dictionary containing simulation state with component power outputs.
         """
-        power_bus = np.sum(
+        # No losses are modeled between components and the POI (AI)
+        h_dict["plant"]["power_export"] = np.sum(
             [h_dict[component_name]["power"] for component_name in self.component_names]
         )
-        h_dict["plant"]["power_bus"] = power_bus
-
-        # Bus-to-POI losses always reduce what arrives at the far end
-        if power_bus >= 0:
-            h_dict["plant"]["power_export"] = self.efficiency_bus_to_poi * power_bus
-        else:
-            h_dict["plant"]["power_export"] = power_bus / self.efficiency_bus_to_poi
 
         # Excludes storage and load components
         h_dict["plant"]["locally_generated_power"] = np.sum(

@@ -94,7 +94,7 @@ class MyComponent(ComponentBase):
 - **`storage`**: Stores and releases power (batteries). Inside the component, charging is positive. List the outputs that carry this sign in the `consumer_sign_outputs` class attribute; `HybridPlant` passes the component a negated `power_setpoint` and negates those outputs, so that outside the component discharge is positive (see [Nomenclature](nomenclature.md#sign-convention)).
 - **`load`**: Consumes power (electrolyzers). Same as storage: consumption is positive inside the component and negative outside.
 
-While only generator power is included in `locally_generated_power`, all categories' power are summed into `plant.power_bus` in the `HybridPlant` class.
+While only generator power is included in `locally_generated_power`, all categories' power are summed into `plant.power_export` in the `HybridPlant` class.
 
 ## Step 2: Register the Component
 
