@@ -697,11 +697,8 @@ class HerculesModel:
         self.data_buffers["step"][self.buffer_row] = self.h_dict["step"]
 
         # Buffer plant-level outputs
-        plant = self.h_dict["plant"]
-        self.data_buffers["plant_power_export"][self.buffer_row] = plant["power_export"]
-        self.data_buffers["plant_locally_generated_power"][self.buffer_row] = plant[
-            "locally_generated_power"
-        ]
+        for key in ("power_export", "locally_generated_power"):
+            self.data_buffers[f"plant_{key}"][self.buffer_row] = self.h_dict["plant"][key]
 
         # Buffer component outputs
         for component_name in self.hybrid_plant.component_names:

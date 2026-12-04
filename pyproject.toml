@@ -7,7 +7,7 @@ name = "nlr-hercules"
 version = "2.2"
 description = "Hybrid plant emulation tool."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     { name = "Genevieve Starke", email = "Genevieve.Starke@nlr.gov" },
     { name = "Michael (Misha) Sinner", email = "Michael.Sinner@nlr.gov" },
@@ -42,7 +42,12 @@ dependencies = [
 "openmeteo_requests",
 "requests_cache",
 "retry_requests",
-"electrolyzer"
+"electrolyzer",
+"plotly",
+"pyyaml",
+"openpyxl",
+"xlrd",
+"truststore"
 ]
 
 [project.optional-dependencies]
@@ -58,6 +63,9 @@ develop = [
 
 [tool.setuptools.packages.find]
 include = ["hercules*"]
+
+[tool.setuptools.package-data]
+"hercules.analysis.regions" = ["*.yaml"]
 
 [coverage.run]
 # Coverage.py configuration file
@@ -78,7 +86,7 @@ filterwarnings = [
 [tool.ruff]
 src = ["hercules", "tests"]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 extend-include = ["*.ipynb"]
 
 # See https://github.com/charliermarsh/ruff#supported-rules
