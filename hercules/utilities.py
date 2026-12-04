@@ -50,7 +50,8 @@ RENAMED_KEYS = {
     "min_SOC": "SOC_min",
     "soc": "SOC",
     "self_discharge_time_constant": "time_constant_self_discharge",
-    "eta_bus_to_poi": "efficiency_bus_to_poi",
+    "eta_bus_to_poi": "(removed, bus-to-POI losses not modeled)",
+    "efficiency_bus_to_poi": "(removed, bus-to-POI losses not modeled)",
     "reject": "power_reject",
     "electrolyzer_signal": "power_setpoint (negative for consumption)",
     "power_input_kw": "power_allocated",
@@ -424,13 +425,6 @@ def load_hercules_input(filename):
 
     if not isinstance(h_dict["plant"]["interconnect_limit"], (float, int)):
         raise ValueError(f"Interconnect limit must be a float in input file {filename}")
-
-    if "efficiency_bus_to_poi" in h_dict["plant"]:
-        efficiency = h_dict["plant"]["efficiency_bus_to_poi"]
-        if not isinstance(efficiency, (float, int)) or not 0 < efficiency <= 1:
-            raise ValueError(
-                f"plant.efficiency_bus_to_poi must be a number in (0, 1] in input file {filename}"
-            )
 
     # Pass through optional power setpoint schedule
     if "power_setpoint_schedule" in h_dict["plant"]:
@@ -878,12 +872,11 @@ def read_hercules_hdf5(filename):
         data["time_utc"] = starttime_utc + time
 
         # Read plant data
-        if "plant_power_bus" not in f["data"]:
+        if "plant_power_export" not in f["data"]:
             raise ValueError(
-                f"{filename} was written by Hercules before v3 (no plant_power_bus dataset); "
+                f"{filename} was written by Hercules before v3 (no plant_power_export dataset); "
                 "rerun the simulation with the current version."
             )
-        data["plant.power_bus"] = f["data/plant_power_bus"][:]
         data["plant.power_export"] = f["data/plant_power_export"][:]
         data["plant.locally_generated_power"] = f["data/plant_locally_generated_power"][:]
 

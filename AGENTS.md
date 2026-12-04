@@ -42,6 +42,10 @@ This file contains additional guidance for AI agents and other AI editors includ
   names. Avoid heavy abstractions (extra inheritance layers, dataclasses,
   metaclasses) beyond what `ComponentBase`
   (`hercules/plant_components/component_base.py`) requires.
+- Do not create local variables that only alias an existing name (e.g. `h_dict = self.h_dict`,
+  `n = self.n_steps`), including "caching for speed"; reference the original directly.
+  Exceptions: snapshotting a value that later changes, and naming terms in a parallel set
+  (e.g. `c_hi1, c_hi2, ...` constraint lists).
 
 ## Tests
 

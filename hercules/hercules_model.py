@@ -334,7 +334,7 @@ class HerculesModel:
         )
 
         # Create plant-level datasets
-        for name in ("plant_power_bus", "plant_power_export", "plant_locally_generated_power"):
+        for name in ("plant_power_export", "plant_locally_generated_power"):
             self.hdf5_datasets[name] = data_group.create_dataset(
                 name,
                 shape=(self.n_steps,),
@@ -523,13 +523,6 @@ class HerculesModel:
                 maxinterval=30.0,  # Update at least every 30 seconds
             )
 
-            # Cache frequently accessed attributes and methods locally for speed
-            controller_step = self.controller.step
-            plant_step = self.hybrid_plant.step
-            log_current_state = self._log_data_to_hdf5
-            external_signals_all = self.external_signals_all
-            h_dict = self.h_dict
-
             # Set current time and run simulation through steps
             self.time = self.starttime
             last_progress_update = 0
@@ -550,21 +543,20 @@ class HerculesModel:
                         last_progress_update = self.step
 
                 # Fast external data lookup by step index (avoids per-step array equality checks)
-                if external_signals_all:
-                    for k in external_signals_all:
+                if self.external_signals_all:
+                    for k in self.external_signals_all:
                         if k == "time":
                             continue
-                        h_dict["external_signals"][k] = external_signals_all[k][self.step]
+                        self.h_dict["external_signals"][k] = self.external_signals_all[k][self.step]
 
                 # Update controller and py sims
-                h_dict["time"] = self.time
-                h_dict["step"] = self.step
-                h_dict = controller_step(h_dict)
-                h_dict = plant_step(h_dict)
-                self.h_dict = h_dict
+                self.h_dict["time"] = self.time
+                self.h_dict["step"] = self.step
+                self.h_dict = self.controller.step(self.h_dict)
+                self.h_dict = self.hybrid_plant.step(self.h_dict)
 
                 # Log the current state
-                log_current_state()
+                self._log_data_to_hdf5()
 
                 # If this is first iteration log the input dict
                 # And turn off the first iteration flag
@@ -705,7 +697,7 @@ class HerculesModel:
         self.data_buffers["step"][self.buffer_row] = self.h_dict["step"]
 
         # Buffer plant-level outputs
-        for key in ("power_bus", "power_export", "locally_generated_power"):
+        for key in ("power_export", "locally_generated_power"):
             self.data_buffers[f"plant_{key}"][self.buffer_row] = self.h_dict["plant"][key]
 
         # Buffer component outputs
@@ -803,8 +795,7 @@ class HerculesModel:
             return  # Nothing to flush
 
         # Calculate the range to write
-        start_row = self.current_row
-        end_row = start_row + self.buffer_row
+        end_row = self.current_row + self.buffer_row
 
         # Pre-filter valid datasets to avoid redundant lookups
         valid_datasets = {
@@ -816,7 +807,9 @@ class HerculesModel:
         # Write all buffered data at once (optimized)
         for dataset_name, buffer_data in valid_datasets.items():
             # Use direct slice assignment without creating intermediate views
-            self.hdf5_datasets[dataset_name][start_row:end_row] = buffer_data[: self.buffer_row]
+            self.hdf5_datasets[dataset_name][self.current_row : end_row] = buffer_data[
+                : self.buffer_row
+            ]
 
         # Update current row position
         self.current_row = end_row
