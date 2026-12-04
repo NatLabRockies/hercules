@@ -12,7 +12,12 @@ import pandas as pd
 from hercules.analysis import capacity_market
 from hercules.analysis.regions import miso_data
 from hercules.analysis.regions.region_data import load_region
-from hercules.analysis.utilities import _component_names, _get_column, _require_default_index
+from hercules.analysis.utilities import (
+    _component_names,
+    _get_column,
+    _interconnect_limit,
+    _require_default_index,
+)
 from hercules.hercules_output import HerculesOutput
 
 
@@ -152,7 +157,7 @@ def compute_capacity_accredited_seasonal_MW(
     if not storage:
         return seasonal
     plant = h_dict["plant"]
-    POI = float(plant["interconnect_limit"]) / float(plant.get("efficiency_bus_to_poi", 1.0))
+    POI = _interconnect_limit(ho) / float(plant.get("efficiency_bus_to_poi", 1.0))
     if component in storage:
         storage_rated = sum(float(h_dict[s]["power_discharge_max"]) for s in storage)
         rating = float(h_dict[component]["power_discharge_max"])

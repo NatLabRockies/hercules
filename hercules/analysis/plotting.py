@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from hercules.analysis.utilities import (
+    _interconnect_limit,
     _require_default_index,
     add_POI_limited_columns,
     POWER_EXPORT_POI_LIMITED,
@@ -129,8 +130,13 @@ def plot_timeseries_plotly(
                 col=1,
             )
     if show_power_export:
-        limit = ho.metadata["h_dict"]["plant"]["interconnect_limit"]
-        fig.add_hline(y=limit, line_dash="dash", line_color="gray", row=len(columns) + 1, col=1)
+        fig.add_hline(
+            y=_interconnect_limit(ho),
+            line_dash="dash",
+            line_color="gray",
+            row=len(columns) + 1,
+            col=1,
+        )
 
     for column, color in shade_columns.items():
         fig.add_trace(

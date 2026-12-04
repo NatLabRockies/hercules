@@ -43,6 +43,22 @@ def _component_names(ho: HerculesOutput) -> list[str]:
     return [key for key, val in h_dict.items() if isinstance(val, dict) and "component_type" in val]
 
 
+def _interconnect_limit(ho: HerculesOutput) -> float:
+    """Return ``plant.interconnect_limit`` (kW).
+
+    Raises:
+        ValueError: If the limit is negative.
+    """
+    limit = float(ho.metadata["h_dict"]["plant"]["interconnect_limit"])
+    if limit < 0:
+        raise ValueError(
+            f"plant.interconnect_limit is {limit:g} kW; analysis requires a non-negative limit. "
+            "Hycon uses -1 to mean no limit, and Hercules may adopt the same convention in the "
+            "future, but analysis does not support it yet."
+        )
+    return limit
+
+
 def _dt_hours(ho: HerculesOutput) -> float:
     """Return the simulation time step in hours."""
     return float(ho.metadata["dt_sim"]) / 3600.0
@@ -131,7 +147,7 @@ def add_POI_limited_columns(
     """
     _require_default_index(ho)
     plant = ho.metadata["h_dict"]["plant"]
-    limit = float(plant["interconnect_limit"])
+    limit = _interconnect_limit(ho)
     efficiency = float(plant.get("efficiency_bus_to_poi", 1.0))
     components = _component_names(ho)
 
@@ -348,7 +364,7 @@ def compute_capacity_factor(
         owner = power_column.removeprefix("analysis.").split(".")[0]
         config = ho.metadata["h_dict"].get(owner, {})
         if owner == "plant":
-            capacity_rated = config["interconnect_limit"]
+            capacity_rated = _interconnect_limit(ho)
         elif "capacity_rated" in config:
             capacity_rated = config["capacity_rated"]
         elif "power_discharge_max" in config:

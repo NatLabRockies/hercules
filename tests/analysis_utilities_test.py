@@ -38,6 +38,17 @@ def test_POI_limit_single_generator_warns(tmp_path):
     np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [100.0, 90.0])
 
 
+def test_POI_limit_negative_interconnect_limit_raises(tmp_path):
+    # Hycon's -1 (no limit) sentinel is rejected rather than used as a -1 kW limit.
+    ho = build_hercules_output(
+        tmp_path,
+        {"solar.power": [50.0]},
+        {"plant": {"interconnect_limit": -1.0}, "solar": SOLAR},
+    )
+    with pytest.raises(ValueError, match="Hycon uses -1"):
+        utilities.add_POI_limited_columns(ho)
+
+
 def test_POI_limit_proportional_split(tmp_path):
     # 90 kW solar + 30 kW battery discharge, 20 kW cut shared 3:1.
     ho = build_hercules_output(

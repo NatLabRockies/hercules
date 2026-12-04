@@ -56,7 +56,7 @@ def build_enpax_profast_case(
     price_year = capacity_market._price_year(region, price_year)
     case = {
         "plant": {
-            "interconnect_limit_MW": float(h_dict["plant"]["interconnect_limit"]) / 1000.0,
+            "interconnect_limit_MW": utilities._interconnect_limit(ho) / 1000.0,
             "energy_annual_MWh": utilities.compute_energy_annual_MWh(
                 ho, hours_per_year=hours_per_year
             ),
