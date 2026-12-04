@@ -96,6 +96,10 @@ def test_revenue_TBX_hourly(tmp_path):
     )
     assert total == pytest.approx(2 * ((86 - 28) - 200))
 
+    # Efficiency above 1 would charge less than it discharges.
+    with pytest.raises(ValueError, match="roundtrip_efficiency"):
+        energy_market.compute_revenue_TBX_total(ho, 2000.0, roundtrip_efficiency=1.2)
+
 
 def test_revenue_TBX_sub_hourly_blocks(tmp_path):
     # One day at 5 min: 120 $/MWh for the first half of hours 10 and 14, otherwise 0.

@@ -241,6 +241,8 @@ def _TBX_daily_margin(
     n_discharge = round(duration_hours / block_hours)
     if n_discharge < 1 or not math.isclose(n_discharge * block_hours, duration_hours):
         raise ValueError("duration_hours must be a positive whole multiple of the block length.")
+    if not 0 < roundtrip_efficiency <= 1:
+        raise ValueError("roundtrip_efficiency must be in (0, 1].")
     n_charge = n_discharge / roundtrip_efficiency
     full = math.floor(n_charge)
     fraction = n_charge - full
@@ -292,7 +294,8 @@ def compute_revenue_TBX_total(
         float: TBX revenue over the simulation ($).
 
     Raises:
-        ValueError: If ``block_minutes`` is shorter than the simulation time step.
+        ValueError: If ``block_minutes`` is shorter than the simulation time step or
+            ``roundtrip_efficiency`` is outside (0, 1].
     """
     _require_default_index(ho)
     if block_minutes * 60 < float(ho.metadata["dt_sim"]):
