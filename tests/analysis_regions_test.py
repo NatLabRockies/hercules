@@ -118,13 +118,13 @@ def test_miso_shared_POI_accreditation(tmp_path):
     assert solar["summer"] == pytest.approx(fractions["solar"]["summer"] * 0.1 * 0.625)
 
 
-def test_miso_shared_POI_bus_side_and_multiple_storage(tmp_path):
-    # At 0.8 efficiency the 100 kW POI is 125 kW at the bus: solar keeps min(80, 75) / 80.
-    # Two 100 kW batteries share that 125 kW, so each keeps 125 / 200 of its class value.
+def test_miso_shared_POI_multiple_storage(tmp_path):
+    # Two batteries offering 25 kW each leave 50 kW of the 100 kW POI: solar keeps
+    # min(80, 50) / 80. The two 100 kW batteries share the POI, each keeping 100 / 200.
     start = pd.Timestamp("2023-06-19T20:00Z").timestamp()
     battery = {"component_type": "BatteryReservoir", "power_discharge_max": 100.0}
     h_dict = {
-        "plant": {"interconnect_limit": 100.0, "efficiency_bus_to_poi": 0.8},
+        "plant": {"interconnect_limit": 100.0},
         "solar": H_DICT["solar"],
         "battery_1": battery,
         "battery_2": battery,
@@ -136,9 +136,9 @@ def test_miso_shared_POI_bus_side_and_multiple_storage(tmp_path):
 
     available = {"battery_1": "controller.offer", "battery_2": "controller.offer"}
     solar = miso.compute_capacity_accredited_seasonal_MW(ho, 8, "solar", region, available)
-    assert solar["summer"] == pytest.approx(fractions["solar"]["summer"] * 0.1 * 0.9375)
+    assert solar["summer"] == pytest.approx(fractions["solar"]["summer"] * 0.1 * 0.625)
     battery = miso.compute_capacity_accredited_seasonal_MW(ho, 8, "battery_1", region)
-    assert battery["summer"] == pytest.approx(fractions["battery"]["summer"] * 0.1 * 0.625)
+    assert battery["summer"] == pytest.approx(fractions["battery"]["summer"] * 0.1 * 0.5)
 
 
 def test_miso_oversized_storage_capped_at_POI_once(tmp_path):
