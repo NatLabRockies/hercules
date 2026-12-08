@@ -1,15 +1,27 @@
-"""HerculesOutput convenience class for reading Hercules HDF5 output files.
+"""HerculesOutput convenience class for reading Hercules output files.
 
 This module provides a convenient interface for reading Hercules simulation output files.
 The HerculesOutput class allows easy access to both data and metadata with dot notation.
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from .utilities import get_hercules_metadata, read_hercules_hdf5
+
+PARQUET_METADATA_KEY = b"hercules_metadata"
+
+
+def _json_default(obj):
+    """Convert numpy values for ``json.dumps``."""
+    if hasattr(obj, "tolist"):
+        return obj.tolist()
+    return str(obj)
 
 
 def _merge_controller_log(df: pd.DataFrame, controller_df: pd.DataFrame) -> pd.DataFrame:
@@ -45,49 +57,136 @@ def _merge_controller_log(df: pd.DataFrame, controller_df: pd.DataFrame) -> pd.D
     return df.merge(pd.DataFrame(columns), on="time", how="left", validate="one_to_one")
 
 
+def _downsample(df: pd.DataFrame, n: int, method: str) -> pd.DataFrame:
+    """Downsample ``df`` by grouping every ``n`` rows.
+
+    ``time``, ``time_utc``, ``step`` and non-numeric columns take the first row of each
+    group, so timestamps mark the start of each interval. A trailing partial group is
+    dropped.
+
+    Args:
+        df (pd.DataFrame): Hercules output data.
+        n (int): Number of rows per group.
+        method (str): ``"mean"`` to average numeric columns or ``"first"`` to keep the
+            first row of each group.
+
+    Returns:
+        pd.DataFrame: Downsampled data with a default ``RangeIndex``.
+
+    Raises:
+        ValueError: If ``method`` is unknown or ``df`` has fewer than ``n`` rows.
+    """
+    if method not in ("mean", "first"):
+        raise ValueError(f"downsample_method must be 'mean' or 'first', not '{method}'.")
+    m = len(df) // n
+    if m == 0:
+        raise ValueError(f"Data has {len(df)} rows, fewer than one downsampled interval ({n}).")
+    df = df.iloc[: m * n]
+    out = df.iloc[::n].reset_index(drop=True)
+    if method == "mean":
+        columns = df.select_dtypes(include="number").columns.drop(["time", "step"])
+        out[columns] = df[columns].groupby(np.arange(m * n) // n).mean()
+    return out
+
+
 class HerculesOutput:
-    """Convenience class for reading Hercules HDF5 output files.
+    """Convenience class for reading Hercules output files.
 
     This class provides easy access to Hercules simulation output data and metadata.
     Users can still use the underlying utility functions directly if preferred.
 
-    If a controller log ``<stem>_controller_log.pkl`` exists next to the output file, its
-    signals are merged into ``df`` as ``controller.*`` columns aligned on ``time``.
+    Reads a Hercules HDF5 output file, or a ``.parquet`` file written by ``save``.
+
+    If a controller log ``<stem>_controller_log.pkl`` exists next to an HDF5 output file,
+    its signals are merged into ``df`` as ``controller.*`` columns aligned on ``time``.
+
+    If ``dt_df`` is given, ``df`` is downsampled after loading. ``time``, ``time_utc`` and
+    ``step`` mark the start of each interval, and a trailing partial interval is dropped.
+    ``metadata["dt_df"]`` holds the row spacing of ``df``.
 
     Args:
-        filename (str): Path to Hercules HDF5 output file.
-        load_controller_log (bool): Whether to merge the controller log if present.
-            Defaults to True.
+        filename (str): Path to a Hercules HDF5 output file or a saved ``.parquet`` file.
+        load_controller_log (bool): Whether to merge the controller log if present (HDF5
+            only). Defaults to True.
+        dt_df (float | None): Time step of ``df`` in s; must be a multiple of the file's
+            time step. Defaults to None (no downsampling).
+        downsample_method (str): ``"mean"`` (interval average) or ``"first"`` (value at
+            the start of the interval). Defaults to ``"mean"``.
 
     Attributes:
         filename (str): Path to the output file.
-        df (pd.DataFrame): Full simulation data.
+        df (pd.DataFrame): Simulation data.
         metadata (dict): Simulation metadata including h_dict and simulation info.
     """
 
-    def __init__(self, filename: str, load_controller_log: bool = True):
+    def __init__(
+        self,
+        filename: str,
+        load_controller_log: bool = True,
+        dt_df: float | None = None,
+        downsample_method: str = "mean",
+    ):
         """Initialize HerculesOutput with a filename.
 
         Args:
-            filename (str): Path to Hercules HDF5 output file.
-            load_controller_log (bool): Whether to merge the controller log if present.
-                Defaults to True.
+            filename (str): Path to a Hercules HDF5 output file or a saved ``.parquet``
+                file.
+            load_controller_log (bool): Whether to merge the controller log if present
+                (HDF5 only). Defaults to True.
+            dt_df (float | None): Time step of ``df`` in s; must be a multiple of the
+                file's time step. Defaults to None (no downsampling).
+            downsample_method (str): ``"mean"`` or ``"first"``. Defaults to ``"mean"``.
+
+        Raises:
+            ValueError: If ``dt_df`` is not a positive multiple of the file's time step.
         """
         self.filename = filename
+        path = Path(filename)
 
-        # Read metadata and data at initialization
-        self.metadata = get_hercules_metadata(filename)
-        self.df = read_hercules_hdf5(filename)
-
-        if load_controller_log:
-            path = Path(filename)
+        if path.suffix == ".parquet":
+            table = pq.read_table(filename)
+            self.metadata = json.loads(table.schema.metadata[PARQUET_METADATA_KEY])
+            self.df = table.to_pandas()
+        else:
+            self.metadata = get_hercules_metadata(filename)
+            self.df = read_hercules_hdf5(filename)
             controller_log_file = path.with_name(path.stem + "_controller_log.pkl")
-            if controller_log_file.exists():
+            if load_controller_log and controller_log_file.exists():
                 self.df = _merge_controller_log(self.df, pd.read_pickle(controller_log_file))
+
+        dt_file = float(self.metadata.get("dt_df", self.metadata["dt_sim"]))
+        if dt_df is None:
+            dt_df = dt_file
+        n = round(dt_df / dt_file)
+        if n < 1 or not np.isclose(n * dt_file, dt_df):
+            raise ValueError(
+                f"dt_df ({dt_df} s) must be a multiple of the file time step ({dt_file} s)."
+            )
+        if n > 1:
+            self.df = _downsample(self.df, n, downsample_method)
+        self.metadata["dt_df"] = n * dt_file
 
         # Make metadata attributes accessible via dot notation
         for key, value in self.metadata.items():
             setattr(self, key, value)
+
+    def save(self, filename: str):
+        """Save ``df`` and ``metadata`` to a Parquet file readable by ``HerculesOutput``.
+
+        Args:
+            filename (str): Path of the ``.parquet`` file to write.
+
+        Raises:
+            ValueError: If ``filename`` does not end in ``.parquet``.
+        """
+        if Path(filename).suffix != ".parquet":
+            raise ValueError(f"filename must end in .parquet, not '{filename}'.")
+        table = pa.Table.from_pandas(self.df, preserve_index=False)
+        metadata = {
+            **(table.schema.metadata or {}),
+            PARQUET_METADATA_KEY: json.dumps(self.metadata, default=_json_default),
+        }
+        pq.write_table(table.replace_schema_metadata(metadata), filename)
 
     def print_metadata(self):
         """Print detailed metadata about the simulation setup and performance.

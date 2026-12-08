@@ -255,6 +255,7 @@ with logged channels. Dollar amounts end in `_USD`.
 | `analysis.is_peak` | analysis column | 1 inside a region's forecast daily peak-load blocks (MISO) |
 | `analysis.RA_hour`, `analysis.AAOC_hour` | analysis column | 1 in MISO RA (AAOC) hours of the zone's subregion |
 | `analysis.season` | analysis column | MISO season of each hour (MISO market time) |
+| `dt_df` | metadata | Row spacing of `HerculesOutput.df` (s); `dt_sim` unless downsampled on load |
 
 Region data YAML keys (`hercules/analysis/regions/<region>.yaml`): `seasons` (months),
 `zones`, `accreditation_fraction` (by resource class and season),

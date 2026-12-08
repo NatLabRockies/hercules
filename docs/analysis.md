@@ -17,6 +17,10 @@ revenue = energy_market.compute_revenue_RT_annual(ho)
 
 See example 05 (`analyze_outputs.py`) for a complete script.
 
+To reduce memory, load with `HerculesOutput(filename, dt_df=...)` to downsample; analysis
+uses `ho.metadata["dt_df"]` as the time step. See
+[Downsampling on Load](output_files.md#downsampling-on-load) for the POI-limiting caveat.
+
 ## Rules
 
 1. **Logged, not reconstructed.** Anything known during the simulation (prices, offers,
