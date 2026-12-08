@@ -30,7 +30,7 @@ See example 05 (`analyze_outputs.py`) for a complete script.
    `analysis.<component>.power_POI_limited`. The cut is taken only from components with
    positive power. It is distributed by an explicit `curtailment_order`, else the order
    logged by Hycon's supervisory controller
-   (`controller.<name>.curtailment_rank_<component>`), else in proportion to positive power.
+   (`controller.<name>.curtailment_rank_<component>`), and finally if there are no other specifications, it is distributed in proportion to positive power.
    The limited component columns sum to the limited export. A warning is raised when the
    removed energy exceeds `warn_fraction` of the exported energy.
 3. **Delivered vs physical.** Energy, revenue, capacity factor, capacity market and
