@@ -28,7 +28,7 @@ See example 05 (`analyze_outputs.py`) for a complete script.
    `plant.interconnect_limit`. `utilities.add_POI_limited_columns` adds
    `analysis.plant.power_export_POI_limited`, `analysis.plant.power_export_POI_excess` and
    `analysis.<component>.power_POI_limited`. The cut is taken only from components with
-   positive power. It is distributed by an explicit `curtailment_order`, else the order
+   positive power. It is distributed first by an explicit `curtailment_order` specification, then, if that doesn't exist, the order
    logged by Hycon's supervisory controller
    (`controller.<name>.curtailment_rank_<component>`), and finally if there are no other specifications, it is distributed in proportion to positive power.
    The limited component columns sum to the limited export. A warning is raised when the
