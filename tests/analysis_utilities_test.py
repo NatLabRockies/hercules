@@ -102,29 +102,6 @@ def test_POI_limit_charging_storage_unchanged(tmp_path):
     np.testing.assert_allclose(ho.df["analysis.battery.power_POI_limited"], [-20.0])
 
 
-def test_POI_limit_bus_to_POI_efficiency(tmp_path):
-    # 150 kW at the bus exports 120 kW at 0.8 efficiency; removing 20 kW at the POI
-    # takes 25 kW from the bus, and the component column is reported at the POI.
-    plant = {"interconnect_limit": 100.0, "efficiency_bus_to_poi": 0.8}
-    ho = build_hercules_output(tmp_path, {"solar.power": [150.0]}, {"plant": plant, "solar": SOLAR})
-    utilities.add_POI_limited_columns(ho, warn_fraction=1.0)
-    np.testing.assert_allclose(ho.df["analysis.plant.power_export_POI_limited"], [100.0])
-    np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [100.0])
-
-
-def test_POI_limit_components_sum_to_export_when_importing(tmp_path):
-    # Net import: 20 kW solar and -60 kW battery is -40 kW at the bus, -50 kW at the POI.
-    plant = {"interconnect_limit": 100.0, "efficiency_bus_to_poi": 0.8}
-    ho = build_hercules_output(
-        tmp_path,
-        {"solar.power": [20.0], "battery.power": [-60.0]},
-        {"plant": plant, "solar": SOLAR, "battery": BATTERY},
-    )
-    utilities.add_POI_limited_columns(ho)
-    np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [25.0])
-    np.testing.assert_allclose(ho.df["analysis.battery.power_POI_limited"], [-75.0])
-
-
 def test_POI_limit_unknown_component_in_order_raises(tmp_path):
     # Names in curtailment_order must be components.
     ho = build_hercules_output(

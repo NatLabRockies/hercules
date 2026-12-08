@@ -56,9 +56,9 @@ seasonal values from a region module.
 
   where $P_h$ is the hourly mean `power_hypothetical` of the generators, $A_h$ the
   storage's available discharge (rated `power_discharge_max`, or a logged column passed in
-  `storage_available_columns`) and POI the interconnect limit converted to the bus with
-  `efficiency_bus_to_poi`. The zone's RA-hour columns are recomputed on each call, and the
-  generator case raises if they are NaN anywhere in the simulation.
+  `storage_available_columns`) and POI the interconnect limit. The zone's RA-hour columns
+  are recomputed on each call, and the generator case raises if they are NaN anywhere in
+  the simulation.
 
 ### MISO time series
 

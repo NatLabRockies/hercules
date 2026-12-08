@@ -126,8 +126,8 @@ def compute_capacity_accredited_seasonal_MW(
 
     where ``P_h`` is the hourly mean ``power_hypothetical`` of the generators (shared in
     proportion between generators), ``A_h`` the storage's available discharge and ``POI`` the
-    interconnect limit converted to the bus with ``efficiency_bus_to_poi``. Seasons without
-    RA hours in the simulation keep the class-level value. Without storage the result equals
+    interconnect limit. Seasons without RA hours in the simulation keep the class-level
+    value. Without storage the result equals
     ``capacity_market.compute_capacity_accredited_seasonal_MW``.
 
     Args:
@@ -156,8 +156,7 @@ def compute_capacity_accredited_seasonal_MW(
     storage = [c for c, resource_class in classes.items() if resource_class == "battery"]
     if not storage:
         return seasonal
-    plant = h_dict["plant"]
-    POI = _interconnect_limit(ho) / float(plant.get("efficiency_bus_to_poi", 1.0))
+    POI = _interconnect_limit(ho)
     if component in storage:
         storage_rated = sum(float(h_dict[s]["power_discharge_max"]) for s in storage)
         rating = float(h_dict[component]["power_discharge_max"])
