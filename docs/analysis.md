@@ -72,5 +72,30 @@ uses `ho.metadata["dt_df"]` as the time step. See
 `plotting.plot_timeseries_plotly(ho, columns, ...)` draws one row per entry of `columns` (a
 list entry shares a row), then plant export with its POI-limited value and the interconnect
 limit, then the LMPs. `shade_columns` shades 0/1 columns (e.g. a logged peak flag) over all
-rows; NaN is not shaded. Long simulations are subsampled to at most 20000 points unless
-`plot_dt` is given; shading uses the full-resolution data.
+rows; NaN is not shaded. Each trace keeps the min and max of each time bin, so spikes
+survive: by default at most 20000 points per trace, or bins of width `plot_dt` (s). Shading
+uses the full-resolution data.
+
+### Interactive exploration
+
+For long, high-resolution outputs (e.g. two years at 1 s), `plotting.serve_timeseries_plotly`
+serves the same figure as a [Dash](https://dash.plotly.com) app. The full data stays in
+Python; on every zoom or pan the visible range is re-decimated to `n_points` (default 2000)
+points per trace, so you can go from the whole simulation down to single steps. It takes
+the same row arguments as `plot_timeseries_plotly` and blocks until stopped (Ctrl+C).
+
+```python
+from hercules import HerculesOutput
+from hercules.analysis import plotting
+
+ho = HerculesOutput("outputs/hercules_output.h5")
+plotting.serve_timeseries_plotly(ho, ["battery.power", "battery.SOC"], port=8050)
+```
+
+The server binds to `127.0.0.1` by default. Dash has no authentication, so do not set
+`host="0.0.0.0"` on shared machines. To view a server running on a remote (e.g. HPC compute)
+node, forward the port from your machine and open `http://localhost:8050`:
+
+```bash
+ssh -N -L 8050:localhost:8050 -J <user>@<login-node> <user>@<compute-node>
+```
