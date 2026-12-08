@@ -237,6 +237,7 @@ def test_hercules_output_save_downsampled_roundtrip():
         create_test_hdf5_file(h5_file)
 
         ho = HerculesOutput(h5_file, dt_df=2.0)
+        ho.df["analysis.wind_farm.power_revenue_RT"] = [10.0, 10.0, 10.0]
         ho.save(parquet_file)
         ho_reloaded = HerculesOutput(parquet_file)
 
@@ -248,3 +249,5 @@ def test_hercules_output_save_downsampled_roundtrip():
         ho_4s = HerculesOutput(parquet_file, dt_df=4.0)
         np.testing.assert_array_equal(ho_4s.df["time"], [0])
         np.testing.assert_array_equal(ho_4s.df["wind_farm.power"], [125])
+        # Per-step amounts are summed, not averaged (AI)
+        np.testing.assert_array_equal(ho_4s.df["analysis.wind_farm.power_revenue_RT"], [20.0])

@@ -137,6 +137,7 @@ ho = HerculesOutput("outputs/hercules_output.h5", dt_df=300, downsample_method="
 - `time`, `time_utc` and `step` always mark the start of each interval.
 - `"mean"` (default) averages each interval, so values become period averages (the input file convention) and energy is preserved. `"first"` keeps the instantaneous value at the start of each interval.
 - A trailing partial interval is dropped.
+- Per-step amounts (`<electrolyzer>.H2_output`, `analysis.*_revenue_DA`, `analysis.*_revenue_RT`) are summed over each interval with either method.
 - Controller log columns are downsampled the same way.
 
 POI limiting (`add_POI_limited_columns`) applied to downsampled data is approximate: with `"mean"`, overshoots above `plant.interconnect_limit` are averaged out, so the excess is understated; with `"first"`, a single sample can exaggerate or miss an overshoot.

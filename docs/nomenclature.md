@@ -137,6 +137,9 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
   configuration is `n_<things>` (`n_turbines`, `n_stacks`, `n_components`).
 - **File paths** end in `_filename`: `floris_input_filename`, `turbine_filename`,
   `wind_input_filename`, `log_filename`, `output_filename`.
+- **Per-step amounts** (a quantity per time step, not a rate, e.g. `H2_output`) must have
+  their suffix in `PER_STEP_SUFFIXES` (`hercules/hercules_output.py`) so downsampling sums
+  them.
 
 ## Quantities by component
 
