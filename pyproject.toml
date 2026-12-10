@@ -44,6 +44,7 @@ dependencies = [
 "retry_requests",
 "electrolyzer",
 "plotly",
+"dash",
 "pyyaml",
 "openpyxl",
 "xlrd",
