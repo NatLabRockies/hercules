@@ -60,8 +60,8 @@ def _interconnect_limit(ho: HerculesOutput) -> float:
 
 
 def _dt_hours(ho: HerculesOutput) -> float:
-    """Return the simulation time step in hours."""
-    return float(ho.metadata["dt_sim"]) / 3600.0
+    """Return the time step of ``ho.df`` in hours."""
+    return float(ho.metadata["dt_df"]) / 3600.0
 
 
 def _get_column(ho: HerculesOutput, column: str) -> np.ndarray:

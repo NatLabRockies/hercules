@@ -137,6 +137,9 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
   configuration is `n_<things>` (`n_turbines`, `n_stacks`, `n_components`).
 - **File paths** end in `_filename`: `floris_input_filename`, `turbine_filename`,
   `wind_input_filename`, `log_filename`, `output_filename`.
+- **Per-step amounts** (a quantity per time step, not a rate, e.g. `H2_output`) must have
+  their suffix in `PER_STEP_SUFFIXES` (`hercules/hercules_output.py`) so downsampling sums
+  them.
 
 ## Quantities by component
 
@@ -255,6 +258,7 @@ with logged channels. Dollar amounts end in `_USD`.
 | `analysis.is_peak` | analysis column | 1 inside a region's forecast daily peak-load blocks (MISO) |
 | `analysis.RA_hour`, `analysis.AAOC_hour` | analysis column | 1 in MISO RA (AAOC) hours of the zone's subregion |
 | `analysis.season` | analysis column | MISO season of each hour (MISO market time) |
+| `dt_df` | metadata | Row spacing of `HerculesOutput.df` (s); `dt_sim` unless downsampled on load |
 
 Region data YAML keys (`hercules/analysis/regions/<region>.yaml`): `seasons` (months),
 `zones`, `accreditation_fraction` (by resource class and season),

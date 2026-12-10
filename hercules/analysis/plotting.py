@@ -118,7 +118,7 @@ def plot_timeseries_plotly(
     if plot_dt is None:
         stride = int(np.ceil(len(df) / MAX_POINTS))
     else:
-        stride = max(round(plot_dt / float(ho.metadata["dt_sim"])), 1)
+        stride = max(round(plot_dt / float(ho.metadata["dt_df"])), 1)
     df = df.iloc[::stride]
 
     fig = make_subplots(rows=len(rows), cols=1, shared_xaxes=True, vertical_spacing=0.03)

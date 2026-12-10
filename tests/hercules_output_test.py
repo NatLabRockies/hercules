@@ -197,3 +197,62 @@ def test_hercules_output_merges_controller_log():
             df["controller.wind_farm.turbine_setpoints.001"], [2.0, 2.0, 2.0, np.nan, 2.0, 2.0]
         )
         assert "controller.wind_farm.turbine_setpoints.000" in df.columns
+
+
+def test_hercules_output_downsample_mean():
+    """Mean downsampling averages values; time marks the start of each interval."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        h5_file = os.path.join(tmp_dir, "out.h5")
+        create_test_hdf5_file(h5_file)
+
+        assert HerculesOutput(h5_file).dt_df == 1.0
+        ho = HerculesOutput(h5_file, dt_df=2.0)
+
+        assert ho.dt_df == 2.0
+        np.testing.assert_array_equal(ho.df["time"], [0, 2, 4])
+        np.testing.assert_array_equal(ho.df["step"], [0, 2, 4])
+        np.testing.assert_array_equal(ho.df["wind_farm.power"], [75, 175, 275])
+        assert list(ho.df.index) == [0, 1, 2]
+
+
+def test_hercules_output_downsample_first():
+    """First-value downsampling keeps the first row and drops a trailing partial interval."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        h5_file = os.path.join(tmp_dir, "out.h5")
+        create_test_hdf5_file(h5_file)
+
+        ho = HerculesOutput(h5_file, dt_df=4.0, downsample_method="first")
+
+        assert len(ho.df) == 1
+        assert ho.df["wind_farm.power"].iloc[0] == 50
+        with pytest.raises(ValueError, match="multiple of the file time step"):
+            HerculesOutput(h5_file, dt_df=1.5)
+        with pytest.raises(ValueError, match="multiple of the file time step"):
+            HerculesOutput(h5_file, dt_df=100000.5)
+
+
+def test_hercules_output_save_downsampled_roundtrip():
+    """Load, downsample, save and reload; the reloaded file can be downsampled further."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        h5_file = os.path.join(tmp_dir, "out.h5")
+        parquet_file = os.path.join(tmp_dir, "out_2s.parquet")
+        create_test_hdf5_file(h5_file)
+
+        ho = HerculesOutput(h5_file, dt_df=2.0)
+        ho.df["analysis.wind_farm.power_revenue_RT"] = [10.0, 10.0, 10.0]
+        ho.df["controller.battery.power_cleared_DA"] = [1000.0, np.nan, 1000.0]
+        ho.save(parquet_file)
+        ho_reloaded = HerculesOutput(parquet_file)
+
+        pd.testing.assert_frame_equal(ho_reloaded.df, ho.df)
+        assert ho_reloaded.dt_df == 2.0
+        assert ho_reloaded.dt_sim == 1.0
+        assert ho_reloaded.h_dict == ho.h_dict
+
+        ho_4s = HerculesOutput(parquet_file, dt_df=4.0)
+        np.testing.assert_array_equal(ho_4s.df["time"], [0])
+        np.testing.assert_array_equal(ho_4s.df["wind_farm.power"], [125])
+        # Per-step amounts are summed, not averaged (AI)
+        np.testing.assert_array_equal(ho_4s.df["analysis.wind_farm.power_revenue_RT"], [20.0])
+        # Missing cleared DA power counts as 0, as in two-settlement revenue (AI)
+        np.testing.assert_array_equal(ho_4s.df["controller.battery.power_cleared_DA"], [500.0])
