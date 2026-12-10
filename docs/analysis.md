@@ -96,5 +96,11 @@ The server binds to `127.0.0.1` by default. Dash has no authentication, so do no
 node, forward the port from your machine and open `http://localhost:8050`:
 
 ```bash
-ssh -N -L 8050:localhost:8050 -J <user>@<login-node> <user>@<compute-node>
+ssh -N -o ExitOnForwardFailure=yes -L 8050:localhost:8050 -J <user>@<login-node> <user>@<compute-node>
 ```
+
+`-N` keeps the tunnel open without a shell, so the command appears to hang; leave it running.
+If ssh reports `bind [127.0.0.1]:8050: Address already in use`, another process (often an
+old tunnel or a local server) holds the port on your machine: stop it (`lsof -i :8050`) or
+forward a different local port, e.g. `-L 8051:localhost:8050` and open
+`http://localhost:8051`.

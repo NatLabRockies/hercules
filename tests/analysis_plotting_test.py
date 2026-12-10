@@ -1,5 +1,7 @@
 """Tests for hercules.analysis.plotting."""
 
+import json
+
 import numpy as np
 import pytest
 from hercules.analysis import plotting
@@ -33,6 +35,10 @@ def test_plot_timeseries_plotly(tmp_path):
     assert fig.layout.height == 3 * 250
     bands = [s for s in fig.layout.shapes if s.yref == "paper"]
     assert len(bands) == 1
+    # Shading edges serialize as date strings, and each row has its own legend.
+    shapes = json.loads(fig.to_json())["layout"]["shapes"]
+    assert shapes[-1]["x0"] == "2024-01-01T00:01:00"
+    assert [t.legend for t in fig.data[:4]] == ["legend", "legend2", "legend2", "legend3"]
 
     with pytest.raises(ValueError, match="not found"):
         plotting.plot_timeseries_plotly(ho, ["missing.power"])

@@ -29,7 +29,6 @@ def _shading_shapes(times: pd.Series, flags: pd.Series, color: str) -> list[dict
     """Return one translucent full-height rectangle per run of 1s in ``flags`` (NaN is 0)."""
     padded = np.concatenate(([0], (flags.to_numpy() == 1).astype(int), [0]))
     edges = np.diff(padded)
-    x = times.to_numpy()
     shapes = []
     for start, end in zip(np.where(edges == 1)[0], np.where(edges == -1)[0], strict=True):
         shapes.append(
@@ -37,8 +36,8 @@ def _shading_shapes(times: pd.Series, flags: pd.Series, color: str) -> list[dict
                 "type": "rect",
                 "xref": "x",
                 "yref": "paper",
-                "x0": x[start],
-                "x1": x[min(end, len(x) - 1)],
+                "x0": times.iloc[start],
+                "x1": times.iloc[min(end, len(times) - 1)],
                 "y0": 0,
                 "y1": 1,
                 "fillcolor": color,
@@ -149,10 +148,16 @@ def _build_figure(
         shapes += _shading_shapes(times, df[column], color)
 
     fig = make_subplots(rows=len(rows), cols=1, shared_xaxes=True, vertical_spacing=0.03)
+    # One legend per row, placed beside that row (AI)
+    legends = [f"legend{i}" if i > 1 else "legend" for i in range(1, len(rows) + 1)]
     for i, row in enumerate(rows, start=1):
         for column in row:
             x, y = _decimate_minmax(times.to_numpy(), df[column].to_numpy(), n_bins)
-            fig.add_trace(go.Scatter(x=x, y=y, name=column, mode="lines"), row=i, col=1)
+            fig.add_trace(
+                go.Scatter(x=x, y=y, name=column, mode="lines", legend=legends[i - 1]),
+                row=i,
+                col=1,
+            )
     if export_row is not None:
         fig.add_hline(
             y=_interconnect_limit(ho),
@@ -168,11 +173,15 @@ def _build_figure(
             row=1,
             col=1,
         )
+    for i, legend in enumerate(legends, start=1):
+        top = fig.get_subplot(i, 1).yaxis.domain[1]
+        fig.layout[legend] = {"x": 1.01, "xanchor": "left", "y": top, "yanchor": "top"}
     fig.update_layout(
         shapes=list(fig.layout.shapes) + shapes,
         height=height_per_row * len(rows),
         title=title,
         hovermode="x unified",
+        hoverlabel_namelength=-1,
     )
     fig.update_xaxes(title_text="Time (UTC)", row=len(rows), col=1)
     return fig
@@ -340,7 +349,8 @@ def serve_timeseries_plotly(
 
     print(f"Serving on http://{host}:{port} (Ctrl+C to stop)")
     print(
-        f"Remote: ssh -N -L {port}:localhost:{port} {socket.gethostname()} "
+        f"Remote: ssh -N -o ExitOnForwardFailure=yes -L {port}:localhost:{port} "
+        f"{socket.gethostname()} "
         f"(add -J <login-node> if needed), then open http://localhost:{port}"
     )
     app.run(host=host, port=port, debug=False)
