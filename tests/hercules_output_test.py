@@ -227,6 +227,8 @@ def test_hercules_output_downsample_first():
         assert ho.df["wind_farm.power"].iloc[0] == 50
         with pytest.raises(ValueError, match="multiple of the file time step"):
             HerculesOutput(h5_file, dt_df=1.5)
+        with pytest.raises(ValueError, match="multiple of the file time step"):
+            HerculesOutput(h5_file, dt_df=100000.5)
 
 
 def test_hercules_output_save_downsampled_roundtrip():
@@ -238,6 +240,7 @@ def test_hercules_output_save_downsampled_roundtrip():
 
         ho = HerculesOutput(h5_file, dt_df=2.0)
         ho.df["analysis.wind_farm.power_revenue_RT"] = [10.0, 10.0, 10.0]
+        ho.df["controller.battery.power_cleared_DA"] = [1000.0, np.nan, 1000.0]
         ho.save(parquet_file)
         ho_reloaded = HerculesOutput(parquet_file)
 
@@ -251,3 +254,5 @@ def test_hercules_output_save_downsampled_roundtrip():
         np.testing.assert_array_equal(ho_4s.df["wind_farm.power"], [125])
         # Per-step amounts are summed, not averaged (AI)
         np.testing.assert_array_equal(ho_4s.df["analysis.wind_farm.power_revenue_RT"], [20.0])
+        # Missing cleared DA power counts as 0, as in two-settlement revenue (AI)
+        np.testing.assert_array_equal(ho_4s.df["controller.battery.power_cleared_DA"], [500.0])

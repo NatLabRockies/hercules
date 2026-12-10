@@ -116,14 +116,12 @@ def add_POI_limited_columns(
     """Limit plant export to the interconnect limit and share the cut among components.
 
     Hercules lets ``plant.power_export`` exceed ``plant.interconnect_limit``; analysis
-    assumes delivered power never does. The excess at the POI is converted to the bus with
-    ``plant.efficiency_bus_to_poi`` and removed only from components with positive power
-    (generators and discharging storage). Components in the curtailment order are cut
-    first, in order (first entry cut first, as in Hycon's
+    assumes delivered power never does. The excess is removed only from components with
+    positive power (generators and discharging storage). Components in the curtailment order
+    are cut first, in order (first entry cut first, as in Hycon's
     ``HybridSupervisoryControllerGeneric``). Any remaining cut is shared in proportion to
     each component's remaining positive power. Charging storage and loads are unchanged.
-    Component columns are then moved to the POI side (times the efficiency when the plant
-    exports, divided by it when it imports), so they sum to the limited export.
+    The limited component columns sum to the limited export.
 
     Adds (in kW) ``analysis.plant.power_export_POI_limited``,
     ``analysis.plant.power_export_POI_excess`` and ``analysis.<component>.power_POI_limited``
@@ -146,9 +144,7 @@ def add_POI_limited_columns(
             ``power`` column is missing.
     """
     _require_default_index(ho)
-    plant = ho.metadata["h_dict"]["plant"]
     limit = _interconnect_limit(ho)
-    efficiency = float(plant.get("efficiency_bus_to_poi", 1.0))
     components = _component_names(ho)
 
     order = list(curtailment_order or [])
@@ -160,7 +156,7 @@ def add_POI_limited_columns(
 
     export = _get_column(ho, "plant.power_export")
     excess = np.maximum(export - limit, 0.0)
-    cut = excess / efficiency
+    cut = excess.copy()
     power = {c: _get_column(ho, f"{c}.power").copy() for c in components}
 
     for c in order:
@@ -175,12 +171,10 @@ def add_POI_limited_columns(
     for c in components:
         power[c] -= np.maximum(power[c], 0.0) * share
 
-    bus = sum(power.values())
-    to_POI = np.where(bus >= 0, efficiency, 1.0 / efficiency)
     ho.df[POWER_EXPORT_POI_LIMITED] = export - excess
     ho.df[POWER_EXPORT_POI_EXCESS] = excess
     for c in components:
-        ho.df[f"analysis.{c}.power_POI_limited"] = power[c] * to_POI
+        ho.df[f"analysis.{c}.power_POI_limited"] = power[c]
 
     removed_MWh = excess.sum() * _dt_hours(ho) / 1000.0
     exported_MWh = np.maximum(export, 0.0).sum() * _dt_hours(ho) / 1000.0

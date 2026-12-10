@@ -31,13 +31,12 @@ uses `ho.metadata["dt_df"]` as the time step. See
 2. **POI limiting comes first.** Hercules lets `plant.power_export` exceed
    `plant.interconnect_limit`. `utilities.add_POI_limited_columns` adds
    `analysis.plant.power_export_POI_limited`, `analysis.plant.power_export_POI_excess` and
-   `analysis.<component>.power_POI_limited`. The cut is converted to the bus with
-   `plant.efficiency_bus_to_poi` and taken only from components with positive power. It is
-   distributed by an explicit `curtailment_order`, else the order logged by Hycon's
-   supervisory controller (`controller.<name>.curtailment_rank_<component>`), else in
-   proportion to positive power. Component columns are then moved to the POI side with the
-   same efficiency, so they sum to the limited export. A warning is raised when the removed
-   energy exceeds `warn_fraction` of the exported energy.
+   `analysis.<component>.power_POI_limited`. The cut is taken only from components with
+   positive power. It is distributed first by an explicit `curtailment_order` specification, then, if that doesn't exist, the order
+   logged by Hycon's supervisory controller
+   (`controller.<name>.curtailment_rank_<component>`), and finally if there are no other specifications, it is distributed in proportion to positive power.
+   The limited component columns sum to the limited export. A warning is raised when the
+   removed energy exceeds `warn_fraction` of the exported energy.
 3. **Delivered vs physical.** Energy, revenue, capacity factor, capacity market and
    ENPAX/ProFAST functions use the POI-limited columns (and add them if missing). Storage
    metrics use the raw logged signals, since the POI cut does not change what the equipment

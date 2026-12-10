@@ -19,6 +19,9 @@ PARQUET_METADATA_KEY = b"hercules_metadata"
 # Columns holding an amount per time step (not a rate); summed when downsampling
 PER_STEP_SUFFIXES = ("_revenue_DA", "_revenue_RT", ".H2_output")
 
+# Columns where analysis counts a missing value as 0; averaged with NaN as 0
+NAN_AS_ZERO_SUFFIXES = ("_cleared_DA",)
+
 
 def _json_default(obj):
     """Convert numpy values for ``json.dumps``."""
@@ -65,8 +68,9 @@ def _downsample(df: pd.DataFrame, n: int, method: str) -> pd.DataFrame:
 
     ``time``, ``time_utc``, ``step`` and non-numeric columns take the first row of each
     group, so timestamps mark the start of each interval. Columns ending in
-    ``PER_STEP_SUFFIXES`` are summed for either method. A trailing partial group is
-    dropped.
+    ``PER_STEP_SUFFIXES`` are summed for either method, and columns ending in
+    ``NAN_AS_ZERO_SUFFIXES`` are averaged with missing values as 0. A trailing partial
+    group is dropped.
 
     Args:
         df (pd.DataFrame): Hercules output data.
@@ -93,6 +97,9 @@ def _downsample(df: pd.DataFrame, n: int, method: str) -> pd.DataFrame:
     if method == "mean":
         columns = numeric.drop(per_step)
         out[columns] = df[columns].groupby(groups).mean()
+        nan_as_zero = [c for c in columns if c.endswith(NAN_AS_ZERO_SUFFIXES)]
+        if nan_as_zero:
+            out[nan_as_zero] = df[nan_as_zero].fillna(0.0).groupby(groups).mean()
     if per_step:
         out[per_step] = df[per_step].groupby(groups).sum(min_count=1)
     return out
@@ -167,7 +174,7 @@ class HerculesOutput:
         if dt_df is None:
             dt_df = dt_file
         n = round(dt_df / dt_file)
-        if n < 1 or not np.isclose(n * dt_file, dt_df):
+        if n < 1 or not np.isclose(dt_df / dt_file, n, rtol=0.0, atol=1e-8):
             raise ValueError(
                 f"dt_df ({dt_df} s) must be a multiple of the file time step ({dt_file} s)."
             )
