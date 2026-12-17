@@ -46,6 +46,10 @@ def test_interconnect_limit_import():
 
     # Now, allow grid import and repeat tests
     step_inputs["plant"]["interconnect_limit_import"] = 2000.0
+    step_inputs["electrolyzer"]["power_setpoint"] = 6000.0
+    out = electrolyzer.step(step_inputs)
+    assert out["electrolyzer"]["power_allocated"] == 5000.0
+
     test_h_dict = copy.deepcopy(h_dict_electrolyzer)
     electrolyzer = ElectrolyzerPlant(test_h_dict, "electrolyzer")
 

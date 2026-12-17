@@ -522,6 +522,10 @@ def test_load_hercules_input_interconnect_limits():
     with pytest.raises(ValueError, match="must be non-negative"):
         load_hercules_input_from_dict({**base, "plant": plant})
 
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": float("nan")}
+    with pytest.raises(ValueError, match="must be non-negative"):
+        load_hercules_input_from_dict({**base, "plant": plant})
+
 
 # ==================== INTERPOLATION COMPARISON TESTS ====================
 
