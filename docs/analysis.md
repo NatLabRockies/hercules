@@ -29,14 +29,16 @@ uses `ho.metadata["dt_df"]` as the time step. See
    settlement (two-settlement revenue, POI limiting), control-independent benchmarks (TBX)
    and region market determinations (RA hours, peak blocks, capacity prices).
 2. **POI limiting comes first.** Hercules lets `plant.power_export` exceed
-   `plant.interconnect_limit`. `utilities.add_POI_limited_columns` adds
+   `plant.interconnect_limit_export`. `utilities.add_POI_limited_columns` adds
    `analysis.plant.power_export_POI_limited`, `analysis.plant.power_export_POI_excess` and
    `analysis.<component>.power_POI_limited`. The cut is taken only from components with
    positive power. It is distributed first by an explicit `curtailment_order` specification, then, if that doesn't exist, the order
    logged by Hycon's supervisory controller
    (`controller.<name>.curtailment_rank_<component>`), and finally if there are no other specifications, it is distributed in proportion to positive power.
    The limited component columns sum to the limited export. A warning is raised when the
-   removed energy exceeds `warn_fraction` of the exported energy.
+   removed energy exceeds `warn_fraction` of the exported energy. Import beyond
+   `plant.interconnect_limit_import` is not limited (it would change storage state); a
+   warning is raised when it exceeds the same fraction.
 3. **Delivered vs physical.** Energy, revenue, capacity factor, capacity market and
    ENPAX/ProFAST functions use the POI-limited columns (and add them if missing). Storage
    metrics use the raw logged signals, since the POI cut does not change what the equipment

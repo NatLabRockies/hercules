@@ -29,11 +29,11 @@ def LI():
     return create_LIB()
 
 
-def step_inputs(P_avail, P_signal):
+def step_inputs(P_avail, P_signal, P_import=0.0):
     return dict(
         {
             "battery": {"power_setpoint": P_signal},
-            "plant": {"locally_generated_power": P_avail},
+            "plant": {"locally_generated_power": P_avail, "interconnect_limit_import": P_import},
         }
     )
 
@@ -272,40 +272,21 @@ def test_LI_constraints(LI):
     assert I_reject == -220.0000000001637
 
 
-def test_allow_grid_power_consumption(SB: BatteryDynamic):
-    # Test with allow_grid_power_consumption = True
-    test_h_dict = copy.deepcopy(h_dict_simple_battery)
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
-    SB = BatteryDynamic(test_h_dict, "battery")
-
-    # Ask exceeds rated power
+def test_interconnect_limit_import(SB: BatteryDynamic):
+    # Charging is capped at local power plus the import limit, then at rated power
     out = SB.step(step_inputs(P_avail=3e3, P_signal=2.5e3))
     assert out["battery"]["power"] == 2e3
     assert out["battery"]["power_reject"] == 0.5e3
 
-    test_h_dict["battery"]["allow_grid_power_consumption"] = False
-    SB = BatteryDynamic(test_h_dict, "battery")
+    out = SB.step(step_inputs(P_avail=0.25e3, P_signal=1e3))
+    assert out["battery"]["power"] == 0.25e3
+    assert out["battery"]["power_reject"] == 0.75e3
 
-    out = SB.step(step_inputs(P_avail=3e3, P_signal=2.5e3))
+    out = SB.step(step_inputs(P_avail=0.25e3, P_signal=1e3, P_import=0.5e3))
+    assert out["battery"]["power"] == 0.75e3
+
+    out = SB.step(step_inputs(P_avail=0.25e3, P_signal=2.5e3, P_import=np.inf))
     assert out["battery"]["power"] == 2e3
-    assert out["battery"]["power_reject"] == 0.5e3
-
-    out = SB.step(step_inputs(P_avail=1e3, P_signal=2.5e3))
-    assert out["battery"]["power"] == 1e3
-    assert out["battery"]["power_reject"] == 1.5e3
-
-    # Ask is under rated power
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
-    SB = BatteryDynamic(test_h_dict, "battery")
-    out = SB.step(step_inputs(P_avail=0.25e3, P_signal=1e3))
-    assert out["battery"]["power"] == 1e3  # Ignores P_avail, as expected
-    assert out["battery"]["power_reject"] == 0
-
-    test_h_dict["battery"]["allow_grid_power_consumption"] = False
-    SB = BatteryDynamic(test_h_dict, "battery")
-    out = SB.step(step_inputs(P_avail=0.25e3, P_signal=1e3))
-    assert out["battery"]["power"] == 0.25e3  # Uses P_avail
-    assert out["battery"]["power_reject"] == 0.75e3  # "Rejects" the rest of the signal ask
 
 
 def test_SB_charge_and_discharge_time():
@@ -344,7 +325,6 @@ def test_SB_roundtrip_efficiency():
     # Test with 90% round-trip efficiency
     test_h_dict = copy.deepcopy(h_dict_simple_battery)
     test_h_dict["battery"]["roundtrip_efficiency"] = 0.9
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
     test_h_dict["battery"]["initial_conditions"]["SOC"] = 0.5  # Start at middle SOC
     SB = BatteryDynamic(test_h_dict, "battery")
 
@@ -405,7 +385,6 @@ def test_SB_roundtrip_efficiency_perfect():
     """Test that BatteryDynamic with perfect efficiency (1.0) has no losses."""
     test_h_dict = copy.deepcopy(h_dict_simple_battery)
     test_h_dict["battery"]["roundtrip_efficiency"] = 1.0
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
     test_h_dict["battery"]["initial_conditions"]["SOC"] = 0.5  # Start at middle SOC
     SB = BatteryDynamic(test_h_dict, "battery")
 
@@ -440,7 +419,6 @@ def test_SB_roundtrip_efficiency_various_values():
     for rte in efficiency_values:
         test_h_dict = copy.deepcopy(h_dict_simple_battery)
         test_h_dict["battery"]["roundtrip_efficiency"] = rte
-        test_h_dict["battery"]["allow_grid_power_consumption"] = True
         test_h_dict["battery"]["initial_conditions"]["SOC"] = 0.5  # Start at middle SOC
         SB = BatteryDynamic(test_h_dict, "battery")
 
@@ -488,7 +466,6 @@ def test_SB_discharge_duration_invariant():
     test_h_dict["battery"]["SOC_max"] = 1.0
     test_h_dict["battery"]["SOC_min"] = 0.0
     test_h_dict["battery"]["initial_conditions"] = {"SOC": 1.0}
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
     test_h_dict["dt"] = 1.0
 
     SB = BatteryDynamic(test_h_dict, "battery")
@@ -525,7 +502,6 @@ def test_SB_discharge_duration_with_degraded_soc_window():
     test_h_dict["battery"]["SOC_max"] = 0.9  # degraded: can only use 80% of capacity
     test_h_dict["battery"]["SOC_min"] = 0.1
     test_h_dict["battery"]["initial_conditions"] = {"SOC": 0.9}
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
     test_h_dict["dt"] = 1.0
 
     SB = BatteryDynamic(test_h_dict, "battery")

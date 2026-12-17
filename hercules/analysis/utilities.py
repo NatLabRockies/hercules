@@ -43,20 +43,25 @@ def _component_names(ho: HerculesOutput) -> list[str]:
     return [key for key, val in h_dict.items() if isinstance(val, dict) and "component_type" in val]
 
 
-def _interconnect_limit(ho: HerculesOutput) -> float:
-    """Return ``plant.interconnect_limit`` (kW).
+def _interconnect_limit_export(ho: HerculesOutput) -> float:
+    """Return ``plant.interconnect_limit_export`` (kW).
 
     Raises:
         ValueError: If the limit is negative.
     """
-    limit = float(ho.metadata["h_dict"]["plant"]["interconnect_limit"])
+    limit = float(ho.metadata["h_dict"]["plant"]["interconnect_limit_export"])
     if limit < 0:
         raise ValueError(
-            f"plant.interconnect_limit is {limit:g} kW; analysis requires a non-negative limit. "
-            "Hycon uses -1 to mean no limit, and Hercules may adopt the same convention in the "
-            "future, but analysis does not support it yet."
+            f"plant.interconnect_limit_export is {limit:g} kW; analysis requires a non-negative "
+            "limit. Hycon uses -1 to mean no limit, and Hercules may adopt the same convention "
+            "in the future, but analysis does not support it yet."
         )
     return limit
+
+
+def _interconnect_limit_import(ho: HerculesOutput) -> float:
+    """Return ``plant.interconnect_limit_import`` (kW)."""
+    return float(ho.metadata["h_dict"]["plant"]["interconnect_limit_import"])
 
 
 def _dt_hours(ho: HerculesOutput) -> float:
@@ -113,15 +118,18 @@ def add_POI_limited_columns(
     curtailment_order: list[str] | None = None,
     warn_fraction: float = 1e-3,
 ) -> HerculesOutput:
-    """Limit plant export to the interconnect limit and share the cut among components.
+    """Limit plant export to the export limit and share the cut among components.
 
-    Hercules lets ``plant.power_export`` exceed ``plant.interconnect_limit``; analysis
+    Hercules lets ``plant.power_export`` exceed ``plant.interconnect_limit_export``; analysis
     assumes delivered power never does. The excess is removed only from components with
     positive power (generators and discharging storage). Components in the curtailment order
     are cut first, in order (first entry cut first, as in Hycon's
     ``HybridSupervisoryControllerGeneric``). Any remaining cut is shared in proportion to
     each component's remaining positive power. Charging storage and loads are unchanged.
     The limited component columns sum to the limited export.
+
+    Import beyond ``plant.interconnect_limit_import`` is not changed (it would alter storage
+    state), only warned about.
 
     Adds (in kW) ``analysis.plant.power_export_POI_limited``,
     ``analysis.plant.power_export_POI_excess`` and ``analysis.<component>.power_POI_limited``
@@ -133,8 +141,8 @@ def add_POI_limited_columns(
             Defaults to None: the order logged by Hycon
             (``controller.*.curtailment_rank_<component>``) if present, else proportional
             only.
-        warn_fraction (float): Warn when the energy removed exceeds this fraction of the
-            exported energy. Defaults to 1e-3.
+        warn_fraction (float): Warn when the energy above either limit exceeds this
+            fraction of the exported energy. Defaults to 1e-3.
 
     Returns:
         HerculesOutput: ``ho`` with the POI-limited columns added.
@@ -144,7 +152,7 @@ def add_POI_limited_columns(
             ``power`` column is missing.
     """
     _require_default_index(ho)
-    limit = _interconnect_limit(ho)
+    limit = _interconnect_limit_export(ho)
     components = _component_names(ho)
 
     order = list(curtailment_order or [])
@@ -182,6 +190,15 @@ def add_POI_limited_columns(
         warnings.warn(
             f"POI limiting removed {removed_MWh:.3f} MWh of {exported_MWh:.3f} MWh exported "
             f"(max excess {excess.max():.1f} kW).",
+            stacklevel=2,
+        )
+
+    import_excess = np.maximum(-export - _interconnect_limit_import(ho), 0.0)
+    import_excess_MWh = import_excess.sum() * _dt_hours(ho) / 1000.0
+    if import_excess_MWh > warn_fraction * exported_MWh:
+        warnings.warn(
+            f"POI import exceeded plant.interconnect_limit_import by {import_excess_MWh:.3f} MWh "
+            f"(max excess {import_excess.max():.1f} kW); it is not limited by analysis.",
             stacklevel=2,
         )
     return ho
@@ -339,7 +356,7 @@ def compute_capacity_factor(
     """Return the capacity factor of a power column.
 
     If ``capacity_rated`` is not given, it is taken from ``h_dict`` for the column's owner:
-    ``plant.interconnect_limit`` for plant columns, else the component's
+    ``plant.interconnect_limit_export`` for plant columns, else the component's
     ``capacity_rated`` or, for storage, ``power_discharge_max``.
 
     Args:
@@ -358,7 +375,7 @@ def compute_capacity_factor(
         owner = power_column.removeprefix("analysis.").split(".")[0]
         config = ho.metadata["h_dict"].get(owner, {})
         if owner == "plant":
-            capacity_rated = _interconnect_limit(ho)
+            capacity_rated = _interconnect_limit_export(ho)
         elif "capacity_rated" in config:
             capacity_rated = config["capacity_rated"]
         elif "power_discharge_max" in config:

@@ -173,7 +173,7 @@ def test_battery_sign_convention():
     """Battery power is discharge-positive outside the component, the controller setpoint is
     left untouched, and plant.power_export sums component power."""
     test_h_dict = copy.deepcopy(h_dict_battery)
-    test_h_dict["battery"]["allow_grid_power_consumption"] = True
+    test_h_dict["plant"]["interconnect_limit_import"] = float("inf")
     test_h_dict["battery"]["roundtrip_efficiency"] = 0.8
     hp = hybrid_plant.HybridPlant(test_h_dict)
     test_h_dict = hp.add_plant_metadata_to_h_dict(test_h_dict)

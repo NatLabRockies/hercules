@@ -28,7 +28,8 @@ logging:
   logging_dir: "outputs" # folder to write the loggers to
 # Plant-level configuration
 plant:
-  interconnect_limit: 201300  # kW - grid interconnection capacity limit
+  interconnect_limit_export: 201300  # kW - maximum power exported to the grid
+  interconnect_limit_import: 0  # kW - maximum power imported from the grid by storage and loads (.inf for no limit)
 
 # Wind farm configuration (comment out if not using wind)
 wind_farm:
@@ -109,7 +110,6 @@ wind_farm:
 #   power_discharge_max: 50000  # Maximum discharge rate in kW (required)
 #   # SOC_max: 1.0  # Maximum state of charge (0-1, default 1.0). Values < 1 indicate degradation.
 #   # SOC_min: 0.0  # Minimum state of charge (0-1, default 0.0). Values > 0 indicate degradation.
-#   allow_grid_power_consumption: False  # Allow battery to consume grid power for charging (True/False, default: False)
 #   log_filename: log_battery.log  # Path to battery log file (default: outputs/log_battery.log)
 #   log_channels:  # List of output channels to log (power is always logged even if not specified)
 #     - power  # Actual battery AC power in kW (always logged, positive=discharge, negative=charge)
@@ -130,7 +130,6 @@ wind_farm:
 #   power_discharge_max: 50000  # Maximum discharge rate in kW (required)
 #   # SOC_max: 1.0  # Maximum state of charge (0-1, default 1.0). Values < 1 indicate degradation.
 #   # SOC_min: 0.0  # Minimum state of charge (0-1, default 0.0). Values > 0 indicate degradation.
-#   allow_grid_power_consumption: False  # Allow battery to consume grid power for charging (True/False, default: False)
 #   log_filename: log_battery.log  # Path to battery log file (default: outputs/log_battery.log)
 #   log_channels:  # List of output channels to log (power is always logged even if not specified)
 #     - power  # Actual battery power output in kW (always logged, positive=discharge, negative=charge)
@@ -144,7 +143,6 @@ wind_farm:
 #   component_type: ElectrolyzerPlant  # Currently only ElectrolyzerPlant is available
 #   initialize: True  # Initialize electrolyzer (True/False, required)
 #   initial_power_kW: 3000  # Initial power in kW (required)
-#   allow_grid_power_consumption: False  # Allow electrolyzer to consume grid power (True/False, default: False)
 #   log_filename: log_electrolyzer.log  # Path to electrolyzer log file (default: outputs/log_electrolyzer.log)
 #   log_channels:  # List of output channels to log (power is always logged even if not specified)
 #     - power  # Electrolyzer power in kW, negative for consumption (always logged)

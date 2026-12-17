@@ -14,7 +14,8 @@ verbose: False
 
 
 plant:
-  interconnect_limit: 45000 # kW
+  interconnect_limit_export: 45000 # kW
+  interconnect_limit_import: 0 # kW
 
 
 wind_farm:
@@ -39,7 +40,6 @@ battery:
     - power
     - SOC
     - power_setpoint
-  allow_grid_power_consumption: False
   initial_conditions:
     SOC: 0.5
 

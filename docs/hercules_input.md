@@ -11,7 +11,7 @@ Input files use YAML format for readability and flexibility. The `Loader` class 
 The input file structure mirrors the `h_dict` structure documented in the [h_dict page](h_dict.md). Key sections include:
 
 - **Top level parameters**: `dt`, `starttime_utc`, `endtime_utc` (see [timing](timing.md) for details)
-- **Plant configuration**: `interconnect_limit`
+- **Plant configuration**: `interconnect_limit_export`, `interconnect_limit_import`
 - **Plant component sections**: any number of user-named sections, each containing a `component_type` key that identifies the component class to use (see [Component Names, Types, and Categories](component_types.md))
 - **External data**: `external_data` for external time series data (e.g., LMP prices, weather forecasts)
 - **Optional settings**: `verbose`, `name`, `description`, `output_filename`
@@ -25,7 +25,7 @@ The `load_hercules_input()` function in `utilities.py` performs comprehensive va
 2. Validates required keys (`dt`, `starttime_utc`, `endtime_utc`, `plant`)
 3. Parses and validates UTC datetime strings for `starttime_utc` and `endtime_utc`
 4. Computes derived values: `starttime` (always 0.0) and `endtime` (duration in seconds)
-5. Ensures `plant.interconnect_limit` is present and numeric
+5. Ensures `plant.interconnect_limit_export` and `plant.interconnect_limit_import` are present and numeric, and the import limit is non-negative
 6. Validates component configurations and types
 7. Sets defaults for optional parameters (e.g., `verbose: False`)
 
@@ -43,7 +43,8 @@ endtime_utc: "2020-01-01T00:15:50Z"    # Simulation end (15 min 50 sec later)
 verbose: False
 
 plant:
-  interconnect_limit: 30000  # kW
+  interconnect_limit_export: 30000  # kW
+  interconnect_limit_import: 0  # kW
 
 wind_farm:  # User-chosen component_name; component_type determines the class
   component_type: WindFarm
@@ -224,7 +225,8 @@ output_use_compression: true
 output_buffer_size: 10000
 
 plant:
-  interconnect_limit: 5000
+  interconnect_limit_export: 5000
+  interconnect_limit_import: 0
 
 wind_farm:
   component_type: WindFarm

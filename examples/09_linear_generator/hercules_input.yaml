@@ -14,7 +14,8 @@ endtime_utc: "2020-01-20T07:00:00Z"  # 7 hours later
 verbose: False
 
 plant:
-  interconnect_limit: 500  # kW
+  interconnect_limit_export: 500  # kW
+  interconnect_limit_import: 0  # kW
 
 linear_generator:
   component_type: LinearGenerator

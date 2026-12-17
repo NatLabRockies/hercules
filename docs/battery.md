@@ -28,7 +28,6 @@ Battery parameters are defined in the hercules input yaml file used to initializ
 #### Optional Parameters
 - `SOC_max`: Maximum state of charge (0-1, default 1.0). Values below 1.0 indicate a deviation from nameplate performance (e.g., degradation) and reduce the usable energy window.
 - `SOC_min`: Minimum state of charge (0-1, default 0.0). Values above 0.0 indicate a deviation from nameplate performance (e.g., degradation) and reduce the usable energy window. This limits discharge only; self-discharge can take SOC below `SOC_min`.
-- `allow_grid_power_consumption`: True or False (defaults to False)
 - `roundtrip_efficiency`: Roundtrip efficiency (0-1, default 1.0), applied on charging (BatteryDynamic and BatteryReservoir)
 - `time_constant_self_discharge`: Self-discharge time constant in seconds (default inf, BatteryDynamic and BatteryReservoir)
 - `log_channels`: List of output channels to log (see [Logging Configuration](battery-logging-configuration) below)
@@ -129,7 +128,9 @@ E_{t+1} = E_d + \frac{\Delta t}{3600} \begin{cases} \eta_{RT} P & P > 0 \\ P & P
 \mathrm{SOC} = E / E_{cap}
 $$
 
-**Constraints.** $P$ is the setpoint clipped to the most restrictive of the power limits ($-P_d \le P \le P_c$), the available power for charging (unless `allow_grid_power_consumption` is True), and the energy limits $\mathrm{SOC}_{min} E_{cap} \le E_{t+1} \le \mathrm{SOC}_{max} E_{cap}$. The energy limits only restrict the commanded power, so with $P = 0$ self-discharge can take SOC below $\mathrm{SOC}_{min}$; the model never charges on its own to restore it.
+**Constraints.** $P$ is the setpoint clipped to the most restrictive of the power limits ($-P_d \le P \le P_c$), the power available for charging ($P \le P_{local} + P_{import}$, where $P_{local}$ is `plant.locally_generated_power` and $P_{import}$ is `plant.interconnect_limit_import`), and the energy limits $\mathrm{SOC}_{min} E_{cap} \le E_{t+1} \le \mathrm{SOC}_{max} E_{cap}$. The energy limits only restrict the commanded power, so with $P = 0$ self-discharge can take SOC below $\mathrm{SOC}_{min}$; the model never charges on its own to restore it.
+
+The import limit is applied per component: each battery or electrolyzer sees the full $P_{local} + P_{import}$, so several consumers together can exceed it. This may be replaced by headroom shared in `HybridPlant` if a multi-consumer case requires it.
 
 Without self-discharge, `BatteryReservoir` and `BatteryDynamic` produce identical power and SOC. With finite $\tau$ they differ slightly because `BatteryDynamic` uses Euler integration.
 

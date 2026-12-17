@@ -826,7 +826,7 @@ def test_output_time_is_exact_for_long_simulations():
             "starttime_utc": start,
             "endtime_utc": start + pd.Timedelta(seconds=19 * dt),
             "output_dir": tmp,
-            "plant": {"interconnect_limit": 1000},
+            "plant": {"interconnect_limit_export": 1000, "interconnect_limit_import": 0.0},
             "battery": {
                 "component_type": "BatteryReservoir",
                 "energy_capacity": 100.0,

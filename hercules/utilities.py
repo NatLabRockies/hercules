@@ -75,6 +75,8 @@ RENAMED_KEYS = {
     "n_warm_starts": "start_count_warm",
     "n_cold_starts": "start_count_cold",
     "power_available_kw": "(removed, unused)",
+    "interconnect_limit": "interconnect_limit_export",
+    "allow_grid_power_consumption": "(removed, set plant.interconnect_limit_import)",
 }
 
 
@@ -420,11 +422,17 @@ def load_hercules_input(filename):
     if not isinstance(h_dict["plant"], dict):
         raise ValueError(f"Plant must be a dictionary in input file {filename}")
 
-    if "interconnect_limit" not in h_dict["plant"]:
-        raise ValueError(f"Plant must contain an interconnect_limit key in input file {filename}")
+    for key in ["interconnect_limit_export", "interconnect_limit_import"]:
+        if key not in h_dict["plant"]:
+            raise ValueError(f"Plant must contain an {key} key in input file {filename}")
+        if not isinstance(h_dict["plant"][key], (float, int)):
+            raise ValueError(f"plant.{key} must be a number in input file {filename}")
 
-    if not isinstance(h_dict["plant"]["interconnect_limit"], (float, int)):
-        raise ValueError(f"Interconnect limit must be a float in input file {filename}")
+    if h_dict["plant"]["interconnect_limit_import"] < 0:
+        raise ValueError(
+            f"plant.interconnect_limit_import must be non-negative (.inf for no limit) "
+            f"in input file {filename}"
+        )
 
     # Pass through optional power setpoint schedule
     if "power_setpoint_schedule" in h_dict["plant"]:

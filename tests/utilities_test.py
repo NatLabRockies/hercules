@@ -151,8 +151,9 @@ def test_load_hercules_input_valid_file():
 
     # Check plant structure
     assert isinstance(result["plant"], dict)
-    assert "interconnect_limit" in result["plant"]
-    assert isinstance(result["plant"]["interconnect_limit"], float)
+    assert "interconnect_limit_export" in result["plant"]
+    assert isinstance(result["plant"]["interconnect_limit_export"], float)
+    assert result["plant"]["interconnect_limit_import"] == 0.0
 
     # Check component configurations
     assert "wind_farm" in result
@@ -170,7 +171,11 @@ def test_load_hercules_input_missing_required_key():
     Creates a minimal invalid config missing dt and verifies
     the function raises appropriate error.
     """
-    invalid_config = {"starttime": 0.0, "endtime": 30.0, "plant": {"interconnect_limit": 30000.0}}
+    invalid_config = {
+        "starttime": 0.0,
+        "endtime": 30.0,
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
+    }
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
         import yaml
@@ -221,7 +226,7 @@ def test_load_hercules_input_invalid_component_type():
         "dt": 1.0,
         "starttime_utc": "2018-05-10 12:31:00",
         "endtime_utc": "2018-05-10 12:31:30",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
         "wind_farm": {"component_type": "InvalidType"},
     }
 
@@ -248,7 +253,7 @@ def test_load_hercules_input_verbose_default():
         "dt": 1.0,
         "starttime_utc": "2018-05-10 12:31:00",
         "endtime_utc": "2018-05-10 12:31:30",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
@@ -278,7 +283,7 @@ def test_load_hercules_input_external_data_without_file():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T00:15:50Z",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
         "external_data": {
             "log_channels": ["channel1", "channel2"],
             # Note: external_data_filename is missing
@@ -310,7 +315,11 @@ def test_load_h_dict_from_text_valid_file():
         "dt": 1.0,
         "starttime": 0.0,
         "endtime": 3600.0,
-        "plant": {"interconnect_limit": 30000.0, "location": "test_site"},
+        "plant": {
+            "interconnect_limit_export": 30000.0,
+            "interconnect_limit_import": 0.0,
+            "location": "test_site",
+        },
         "wind_farm": {"component_type": "WindFarm", "capacity_rated": 100.0},
         "solar_farm": {"component_type": "SolarPySAMPVWatts", "capacity_rated": 50.0},
         "verbose": False,
@@ -332,7 +341,7 @@ def test_load_h_dict_from_text_valid_file():
         assert result == sample_h_dict
 
         # Verify specific nested structures
-        assert result["plant"]["interconnect_limit"] == 30000.0
+        assert result["plant"]["interconnect_limit_export"] == 30000.0
         assert result["plant"]["location"] == "test_site"
         assert result["wind_farm"]["component_type"] == "WindFarm"
         assert result["solar_farm"]["capacity_rated"] == 50.0
@@ -399,7 +408,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T01:00:00Z",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     result = load_hercules_input_from_dict(valid_config_z)
     assert isinstance(result["starttime_utc"], pd.Timestamp)
@@ -410,7 +419,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00",
         "endtime_utc": "2020-01-01T01:00:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     result = load_hercules_input_from_dict(valid_config_naive)
     assert isinstance(result["starttime_utc"], pd.Timestamp)
@@ -421,7 +430,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00+05:00",
         "endtime_utc": "2020-01-01T01:00:00+05:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_positive_offset)
@@ -431,7 +440,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00-08:00",
         "endtime_utc": "2020-01-01T01:00:00-08:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_negative_offset)
@@ -441,7 +450,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00+00:00",
         "endtime_utc": "2020-01-01T01:00:00+00:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_utc_offset)
@@ -467,7 +476,7 @@ def test_load_hercules_input_old_names_raise():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T01:00:00Z",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
         "battery": {
             "component_type": "BatteryDynamic",
             "charge_rate": 50.0,
@@ -484,10 +493,34 @@ def test_load_hercules_input_efficiency_bus_to_poi_removed():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T01:00:00Z",
-        "plant": {"interconnect_limit": 30000.0, "efficiency_bus_to_poi": 0.97},
+        "plant": {
+            "interconnect_limit_export": 30000.0,
+            "interconnect_limit_import": 0.0,
+            "efficiency_bus_to_poi": 0.97,
+        },
     }
     with pytest.raises(ValueError, match="efficiency_bus_to_poi.*removed"):
         load_hercules_input_from_dict(config)
+
+
+def test_load_hercules_input_interconnect_limits():
+    """Old interconnect keys raise renamed-key errors; a negative import limit is rejected."""
+    base = {
+        "dt": 1.0,
+        "starttime_utc": "2020-01-01T00:00:00Z",
+        "endtime_utc": "2020-01-01T01:00:00Z",
+    }
+    with pytest.raises(ValueError, match="'interconnect_limit' -> 'interconnect_limit_export'"):
+        load_hercules_input_from_dict({**base, "plant": {"interconnect_limit": 100.0}})
+
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0}
+    battery = {"component_type": "BatteryDynamic", "allow_grid_power_consumption": True}
+    with pytest.raises(ValueError, match="allow_grid_power_consumption.*interconnect_limit_import"):
+        load_hercules_input_from_dict({**base, "plant": plant, "battery": battery})
+
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": -1.0}
+    with pytest.raises(ValueError, match="must be non-negative"):
+        load_hercules_input_from_dict({**base, "plant": plant})
 
 
 # ==================== INTERPOLATION COMPARISON TESTS ====================

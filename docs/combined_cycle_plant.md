@@ -89,7 +89,8 @@ The units listed under the `units` field are used to index the subdictionaries f
 
 ```yaml
 plant:
-  interconnect_limit: 100000  # kW (100 MW)
+  interconnect_limit_export: 100000  # kW (100 MW)
+  interconnect_limit_import: 0  # kW
   power_setpoint_schedule:
     time: # Time in seconds from start
       - 0

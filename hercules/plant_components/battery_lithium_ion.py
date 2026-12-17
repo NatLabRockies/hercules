@@ -105,7 +105,6 @@ class BatteryLithiumIon(ComponentBase):
                 - SOC_max: Maximum state of charge (0-1)
                 - SOC_min: Minimum state of charge (0-1)
                 - initial_conditions: Dictionary with initial SOC
-                - allow_grid_power_consumption: Optional, defaults to False
             component_name (str): Unique name for this instance (the YAML top-level key).
         """
 
@@ -123,14 +122,6 @@ class BatteryLithiumIon(ComponentBase):
         self.SOC = initial_conditions["SOC"]  # [fraction]
         self.SOC_max = h_dict[self.component_name]["SOC_max"]
         self.SOC_min = h_dict[self.component_name]["SOC_min"]
-
-        # Flag for allowing grid to charge the battery
-        if "allow_grid_power_consumption" in h_dict[self.component_name].keys():
-            self.allow_grid_power_consumption = h_dict[self.component_name][
-                "allow_grid_power_consumption"
-            ]
-        else:
-            self.allow_grid_power_consumption = False
 
         self.T = 25  # [C] temperature
         self.SOH = 1  # State of Health
@@ -329,7 +320,8 @@ class BatteryLithiumIon(ComponentBase):
             h_dict (dict): Dictionary containing simulation state including:
                 - <component_name>.power_setpoint: Requested power in kW (positive is
                   charging)
-                - plant.locally_generated_power: Available power for charging [kW]
+                - plant.locally_generated_power: Local power available for charging [kW]
+                - plant.interconnect_limit_import: Grid power available for charging [kW]
 
         Returns:
             dict: Updated h_dict with battery outputs (positive is charging):
@@ -342,10 +334,10 @@ class BatteryLithiumIon(ComponentBase):
         power_setpoint = h_dict[self.component_name]["power_setpoint"]  # [kW]
         if np.isnan(power_setpoint):
             raise ValueError(f"{self.component_name}: power_setpoint is NaN")
-        if self.allow_grid_power_consumption:
-            power_charge_available = np.inf
-        else:
-            power_charge_available = h_dict["plant"]["locally_generated_power"]  # [kW]
+        power_charge_available = (
+            h_dict["plant"]["locally_generated_power"]
+            + h_dict["plant"]["interconnect_limit_import"]
+        )  # [kW]
 
         # Calculate charging/discharging current [A] from power
         I_charge, I_reject = self.control(power_setpoint, power_charge_available)

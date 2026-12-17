@@ -20,7 +20,8 @@ class ControllerLimitSolar:
         Args:
             h_dict (dict): The hercules input dictionary.
         """
-        self.interconnect_limit = h_dict["plant"]["interconnect_limit"]
+        self.interconnect_limit_export = h_dict["plant"]["interconnect_limit_export"]
+        self.interconnect_limit_import = h_dict["plant"]["interconnect_limit_import"]
         pass
 
     def step(self, h_dict):
@@ -48,9 +49,9 @@ class ControllerLimitSolar:
             h_dict["battery"]["power_setpoint"] = -10000  # Charge the battery
 
         # Get the limit for battery power
-        # Battery power + wind power must be less than the interconnect limit
-        battery_power_upper_limit = self.interconnect_limit - wind_farm_power
-        battery_power_lower_limit = -1 * self.interconnect_limit - wind_farm_power
+        # Battery power + wind power must stay within the export and import limits
+        battery_power_upper_limit = self.interconnect_limit_export - wind_farm_power
+        battery_power_lower_limit = -1 * self.interconnect_limit_import - wind_farm_power
 
         # Set the solar power limit
         h_dict["battery"]["power_setpoint"] = np.clip(

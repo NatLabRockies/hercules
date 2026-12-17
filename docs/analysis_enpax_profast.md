@@ -27,7 +27,7 @@ and batteries to `battery`; other component types raise.
 
 | Field | Applies to | Source |
 |---|---|---|
-| `interconnect_limit_MW` | plant | `plant.interconnect_limit` |
+| `interconnect_limit_export_MW` | plant | `plant.interconnect_limit_export` |
 | `energy_annual_MWh` | plant | `analysis.plant.power_export_POI_limited`, annualized |
 | `price_year` | plant | Argument |
 | `type` | component | `solar` or `battery` |
