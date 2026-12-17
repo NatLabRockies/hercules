@@ -90,7 +90,7 @@ Examples: `power_charge_max`, `SOC_min`, `capacity_rated`, `DC_capacity_rated`,
      and the POI, so this is currently the sum of all `component.power`. A bus-side
      quantity (`plant.power_bus`) may be added when losses are introduced.
    - `plant.locally_generated_power`: sum of `power` over `generator` components only.
-     Storage and load components use it to avoid drawing from the grid.
+     Storage and load components may draw this plus `plant.interconnect_limit_import`.
 8. **Controller-internal quantities are out of scope**, e.g. how much battery charging
    comes from solar versus the grid is tracked inside Hycon.
 
@@ -147,7 +147,8 @@ fractions in [0, 1] of another quantity end in `_fraction`. See [Units](units.md
 
 | Name | Kind | Description |
 |---|---|---|
-| `plant.interconnect_limit` | input | POI limit in kW (not enforced by Hercules; applied in post-processing, see Analysis below) |
+| `plant.interconnect_limit_export` | input | Export limit at the POI in kW (not enforced by Hercules; applied in post-processing, see Analysis below) |
+| `plant.interconnect_limit_import` | input | Import limit at the POI in kW. Storage and loads may draw up to `plant.locally_generated_power` plus this limit (applied per component). `.inf` for no limit |
 | `plant.power_export` | output | Power at the POI (currently the sum of component `power`) |
 | `plant.locally_generated_power` | output | Sum of generator `power` |
 | `n_components` | metadata | Number of components |
@@ -251,7 +252,7 @@ with logged channels. Dollar amounts end in `_USD`.
 
 | Name | Kind | Description |
 |---|---|---|
-| `analysis.plant.power_export_POI_limited` | analysis column | `plant.power_export` limited to `plant.interconnect_limit` |
+| `analysis.plant.power_export_POI_limited` | analysis column | `plant.power_export` limited to `plant.interconnect_limit_export` |
 | `analysis.plant.power_export_POI_excess` | analysis column | Power curtailed at the POI (kW) |
 | `analysis.<component>.power_POI_limited` | analysis column | Component `power` after its share of the POI cut |
 | `analysis.<name>_revenue_DA`, `analysis.<name>_revenue_RT` | analysis column | Per-step two-settlement revenue ($) of power column `<name>` |
@@ -270,7 +271,7 @@ ENPAX/ProFAST case block fields (written by `hercules.analysis.enpax_profast`):
 
 | Name | Applies to | Description |
 |---|---|---|
-| `interconnect_limit_MW`, `energy_annual_MWh`, `price_year` | plant | POI limit, POI-limited annual energy, price base year |
+| `interconnect_limit_export_MW`, `energy_annual_MWh`, `price_year` | plant | POI export limit, POI-limited annual energy, price base year |
 | `type` | component | Cost model type (`solar`, `battery`) |
 | `capacity_rated_MW`, `DC_capacity_rated_MW` | component | AC and DC ratings |
 | `energy_annual_MWh` | component | POI-limited annual energy |
@@ -287,9 +288,9 @@ ENPAX/ProFAST case block fields (written by `hercules.analysis.enpax_profast`):
 - **Input data file columns** keep their formats (`time_utc`, `ws_000`, `wd_mean`,
   `pow_000`, `power`).
 - **Established names** kept for continuity: `plant.locally_generated_power`,
-  `plant.interconnect_limit`, `energy_capacity`, `roundtrip_efficiency` (standard
-  industry term), `initial_conditions.time_in_shutdown`,
-  `allow_grid_power_consumption`, `time_utc` and `starttime_utc`/`endtime_utc`.
+  `plant.interconnect_limit_export`/`_import`, `energy_capacity`, `roundtrip_efficiency`
+  (standard industry term), `initial_conditions.time_in_shutdown`, `time_utc` and
+  `starttime_utc`/`endtime_utc`.
 - **Physics symbols** in internal code (`V`, `I`, `R`, `C`, `OCV`, `SOH`, `Cp`, `Cq`,
   `rho`, `omega`) and wind `ws`/`wd` internals that mirror input file columns.
 
@@ -331,3 +332,5 @@ error that names the replacement.
 | `startup_fuel_fraction`, `shutdown_fuel_fraction` | `fuel_startup_fraction`, `fuel_shutdown_fraction` |
 | `hhv` | `HHV` |
 | `n_total_starts`, `n_hot_starts`, `n_warm_starts`, `n_cold_starts` | `start_count`, `start_count_hot`, `start_count_warm`, `start_count_cold` |
+| `plant.interconnect_limit` | `plant.interconnect_limit_export` (and the new required `plant.interconnect_limit_import`) |
+| `allow_grid_power_consumption` | removed; set `plant.interconnect_limit_import` |

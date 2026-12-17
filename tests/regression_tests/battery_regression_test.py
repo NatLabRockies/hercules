@@ -143,7 +143,10 @@ def test_SimpleBattery_regression_():
                 "battery": {
                     "power_setpoint": powers_requested[i],
                 },
-                "plant": {"locally_generated_power": powers_requested[i]},
+                "plant": {
+                    "locally_generated_power": powers_requested[i],
+                    "interconnect_limit_import": 0.0,
+                },
             }
         )
         powers_test[i] = out["battery"]["power"]
@@ -174,7 +177,10 @@ def test_BatteryReservoir_regression_():
                 "battery": {
                     "power_setpoint": powers_requested[i],
                 },
-                "plant": {"locally_generated_power": powers_requested[i]},
+                "plant": {
+                    "locally_generated_power": powers_requested[i],
+                    "interconnect_limit_import": 0.0,
+                },
             }
         )
         powers_test[i] = out["battery"]["power"]
@@ -204,7 +210,10 @@ def test_LIB_regression_():
                 "battery": {
                     "power_setpoint": powers_requested[i],
                 },
-                "plant": {"locally_generated_power": powers_requested[i]},
+                "plant": {
+                    "locally_generated_power": powers_requested[i],
+                    "interconnect_limit_import": 0.0,
+                },
             }
         )
         powers_test[i] = out["battery"]["power"]
@@ -233,13 +242,14 @@ def test_SimpleBattery_rte_self_discharge_regression():
     battery_dict["battery"]["initial_conditions"] = {"SOC": 0.23}
 
     SB = BatteryDynamic(battery_dict, "battery")
+    plant = {"locally_generated_power": 10e3, "interconnect_limit_import": 0.0}
 
     power_signal = [1500] * 3 + [-1700] * 3 + [1800] * 5 + [-1800] * 5 + [1800] * 5
     for setpoint in power_signal:
         out = SB.step(
             {
                 "battery": {"power_setpoint": setpoint},
-                "plant": {"locally_generated_power": 10e3},
+                "plant": plant,
             }
         )
 
@@ -247,7 +257,7 @@ def test_SimpleBattery_rte_self_discharge_regression():
     assert_almost_equal(SB.SOC, rte_self_discharge_base_dict["SB.SOC (1)"], decimal=4)
 
     for _ in range(len(power_signal)):
-        SB.step({"battery": {"power_setpoint": 0}, "plant": {"locally_generated_power": 10e3}})
+        SB.step({"battery": {"power_setpoint": 0}, "plant": plant})
     assert_almost_equal(SB.SOC, rte_self_discharge_base_dict["SB.SOC (2)"], decimal=4)
 
     if PRINT_VALUES:

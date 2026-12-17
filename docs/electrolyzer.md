@@ -11,7 +11,7 @@ To create a hydrogen electrolyzer plant, set `component_type: ElectrolyzerPlant`
 The parameters listed below are required unless otherwise specified as *Optional*.
 
 - `general`: General simulation parameters.
-- `allow_grid_power_consumption`: *Optional* boolean (default False). If False, the electrolyzer uses at most `plant.locally_generated_power`; if True, `power_setpoint` must be provided.
+- `power_setpoint` (from the controller): *Optional*. If given, the electrolyzer uses at most `plant.locally_generated_power + plant.interconnect_limit_import`; if absent, it uses all of `plant.locally_generated_power` and no grid power.
 - `electrolyzer`: Electrolyzer plant specific parameters (passed to the electrolyzer package, which keeps its own naming) including:
     - `initialize`: boolean. Whether to initialize the electrolyzer.
     - `initial_power_kW`: Initial power input to the electrolyzer [kW].

@@ -14,7 +14,8 @@ endtime_utc: "2020-01-10T00:00:00Z"  # 10 days later
 verbose: False
 
 plant:
-  interconnect_limit: 500000  # kW (500 MW)
+  interconnect_limit_export: 500000  # kW (500 MW)
+  interconnect_limit_import: 0  # kW
   # Define the power setpoint schedule for the plant
   power_setpoint_schedule:
     time: # Time in seconds from start

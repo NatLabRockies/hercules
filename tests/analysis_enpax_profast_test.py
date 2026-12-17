@@ -17,7 +17,7 @@ REGION = {
     "capacity_price_USD_per_MW_day": {2026: {1: {"summer": 200.0, "winter": 20.0}}},
 }
 H_DICT = {
-    "plant": {"interconnect_limit": 1000.0},
+    "plant": {"interconnect_limit_export": 1000.0, "interconnect_limit_import": 0.0},
     "solar": {
         "component_type": "SolarPySAMPVWatts",
         "capacity_rated": 800.0,
@@ -51,7 +51,7 @@ def test_build_and_write_enpax_profast_case(tmp_path):
         assert yaml.safe_load(f) == case
 
     assert case["plant"] == pytest.approx(
-        {"interconnect_limit_MW": 1.0, "energy_annual_MWh": 1.3 * 4380, "price_year": 2026}
+        {"interconnect_limit_export_MW": 1.0, "energy_annual_MWh": 1.3 * 4380, "price_year": 2026}
     )
     solar = case["components"]["solar"]
     assert solar == pytest.approx(

@@ -30,7 +30,8 @@ The `h_dict` is a Python dictionary that contains all the configurations for eac
 | `logging.logging_dir` | str | Logger output dir | "outputs" |
 | **Plant Configuration** |
 | `plant` | dict | Plant-level configuration | - |
-| `plant.interconnect_limit` | float | Maximum power limit in kW | - |
+| `plant.interconnect_limit_export` | float | Maximum power exported at the POI in kW | - |
+| `plant.interconnect_limit_import` | float | Maximum power imported at the POI in kW, available to storage and loads on top of local generation (`.inf` for no limit) | - |
 | **Optional Global Parameters** |
 | `verbose` | bool | Enable verbose logging | False |
 | `name` | str | Simulation name | - |
@@ -75,7 +76,6 @@ Any top-level `h_dict` entry whose value is a dict containing a `component_type`
 | `SOC_max` | float | Maximum state of charge (0-1). Values < 1 indicate degradation. | 1.0 |
 | `SOC_min` | float | Minimum state of charge (0-1). Values > 0 indicate degradation. | 0.0 |
 | `initial_conditions` | dict | Contains initial SOC | Required |
-| `allow_grid_power_consumption` | bool | Allow grid power consumption | False |
 | `log_channels` | list | List of channels to log (e.g., ["power", "DC_power", "SOC", "power_setpoint"]) | ["power"] |
 | `roundtrip_efficiency` | float | Roundtrip efficiency (0-1), applied on charging (BatteryDynamic and BatteryReservoir) | 1.0 |
 | `time_constant_self_discharge` | float | Self-discharge time constant in seconds (BatteryDynamic and BatteryReservoir) | inf |

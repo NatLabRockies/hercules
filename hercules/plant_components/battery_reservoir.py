@@ -39,8 +39,6 @@ class BatteryReservoir(ComponentBase):
                   on charging. Defaults to 1.0.
                 - time_constant_self_discharge (float): Self-discharge time constant
                   in s. Defaults to inf (no self-discharge).
-                - allow_grid_power_consumption (bool): Allow charging beyond locally
-                  generated power. Defaults to False.
             component_name (str): Unique name for this instance (the YAML top-level key).
         """
         super().__init__(h_dict, component_name)
@@ -53,7 +51,6 @@ class BatteryReservoir(ComponentBase):
         self.SOC_min = params.get("SOC_min", 0.0)
         self.roundtrip_efficiency = params.get("roundtrip_efficiency", 1.0)
         self.time_constant_self_discharge = params.get("time_constant_self_discharge", np.inf)
-        self.allow_grid_power_consumption = params.get("allow_grid_power_consumption", False)
 
         self.energy_max = self.SOC_max * self.energy_capacity  # [kWh]
         self.energy_min = self.SOC_min * self.energy_capacity  # [kWh]
@@ -93,7 +90,8 @@ class BatteryReservoir(ComponentBase):
             h_dict (dict): Dictionary containing simulation state including:
                 - <component_name>.power_setpoint: Requested power in kW (positive
                   is charging).
-                - plant.locally_generated_power: Power available for charging in kW.
+                - plant.locally_generated_power: Local power available for charging in kW.
+                - plant.interconnect_limit_import: Grid power available for charging in kW.
 
         Returns:
             dict: Updated h_dict with outputs stored under self.component_name:
@@ -106,10 +104,10 @@ class BatteryReservoir(ComponentBase):
         if np.isnan(power_setpoint):
             raise ValueError(f"{self.component_name}: power_setpoint is NaN")
 
-        if self.allow_grid_power_consumption:
-            power_charge_available = np.inf
-        else:
-            power_charge_available = h_dict["plant"]["locally_generated_power"]  # [kW]
+        power_charge_available = (
+            h_dict["plant"]["locally_generated_power"]
+            + h_dict["plant"]["interconnect_limit_import"]
+        )  # [kW]
 
         hours = self.dt / 3600
         energy_retained = self.energy * self.retention  # [kWh]

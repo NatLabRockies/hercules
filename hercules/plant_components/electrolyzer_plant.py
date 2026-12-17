@@ -110,13 +110,6 @@ class ElectrolyzerPlant(ComponentBase):
         electrolyzer_dict["electrolyzer"] = h_dict[self.component_name]
         electrolyzer_dict["electrolyzer"]["dt"] = self.dt
 
-        if "allow_grid_power_consumption" in h_dict[self.component_name].keys():
-            self.allow_grid_power_consumption = h_dict[self.component_name][
-                "allow_grid_power_consumption"
-            ]
-        else:
-            self.allow_grid_power_consumption = False
-
         # Remove keys not expected by Supervisor
         elec_config = {}
         elec_config["electrolyzer"] = dict(electrolyzer_dict["electrolyzer"]["electrolyzer"])
@@ -205,9 +198,11 @@ class ElectrolyzerPlant(ComponentBase):
 
         Args:
             h_dict (dict): Dictionary containing simulation state including:
-                - plant.locally_generated_power: Available power for electrolyzer [kW]
+                - plant.locally_generated_power: Local power available for electrolyzer [kW]
+                - plant.interconnect_limit_import: Grid power available for electrolyzer [kW]
                 - <component_name>.power_setpoint: Optional power to consume [kW]
-                  (positive inside the component)
+                  (positive inside the component). If absent, all local power is used and
+                  no grid power.
 
         Returns:
             dict: Updated h_dict with electrolyzer outputs (consumption positive):
@@ -228,16 +223,11 @@ class ElectrolyzerPlant(ComponentBase):
         locally_generated_power = h_dict["plant"]["locally_generated_power"]  # kW
         if "power_setpoint" in h_dict[self.component_name]:
             power_setpoint = h_dict[self.component_name]["power_setpoint"]
-        elif not self.allow_grid_power_consumption:
-            # Assume electrolyzer should use as much local power as possible.
+            power_available = locally_generated_power + h_dict["plant"]["interconnect_limit_import"]
+        else:
             power_setpoint = np.inf
-        else:
-            raise ValueError("power_setpoint must be specified if allowing grid charging.")
-
-        if self.allow_grid_power_consumption:
-            power_allocated = power_setpoint
-        else:
-            power_allocated = min(locally_generated_power, power_setpoint)
+            power_available = locally_generated_power
+        power_allocated = min(power_available, power_setpoint)
 
         if self.verbose:
             self.logger.info(

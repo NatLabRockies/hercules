@@ -15,7 +15,8 @@ verbose: False
 
 
 plant:
-  interconnect_limit: 45000 # kW
+  interconnect_limit_export: 45000 # kW
+  interconnect_limit_import: 0 # kW
 
 
 wind_farm:

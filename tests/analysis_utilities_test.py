@@ -16,7 +16,10 @@ def test_POI_limit_no_excess_leaves_power_unchanged(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0, 80.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     utilities.add_POI_limited_columns(ho)
     np.testing.assert_allclose(ho.df["analysis.plant.power_export_POI_limited"], [50.0, 80.0])
@@ -29,7 +32,10 @@ def test_POI_limit_single_generator_warns(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [120.0, 90.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     with pytest.warns(UserWarning, match="POI limiting removed"):
         utilities.add_POI_limited_columns(ho)
@@ -43,7 +49,10 @@ def test_POI_limit_negative_interconnect_limit_raises(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0]},
-        {"plant": {"interconnect_limit": -1.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": -1.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     with pytest.raises(ValueError, match="Hycon uses -1"):
         utilities.add_POI_limited_columns(ho)
@@ -54,7 +63,11 @@ def test_POI_limit_proportional_split(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [90.0], "battery.power": [30.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR, "battery": BATTERY},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+            "battery": BATTERY,
+        },
     )
     utilities.add_POI_limited_columns(ho, warn_fraction=1.0)
     np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [75.0])
@@ -66,7 +79,11 @@ def test_POI_limit_curtailment_order(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [90.0], "battery.power": [30.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR, "battery": BATTERY},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+            "battery": BATTERY,
+        },
     )
     utilities.add_POI_limited_columns(ho, curtailment_order=["battery"], warn_fraction=1.0)
     np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [90.0])
@@ -83,7 +100,11 @@ def test_POI_limit_uses_curtailment_order_logged_by_Hycon(tmp_path):
             "controller.supervisor.curtailment_rank_solar": [0],
             "controller.supervisor.curtailment_rank_battery": [1],
         },
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR, "battery": BATTERY},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+            "battery": BATTERY,
+        },
     )
     utilities.add_POI_limited_columns(ho, warn_fraction=1.0)
     np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [70.0])
@@ -95,11 +116,32 @@ def test_POI_limit_charging_storage_unchanged(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [130.0], "battery.power": [-20.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR, "battery": BATTERY},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+            "battery": BATTERY,
+        },
     )
     utilities.add_POI_limited_columns(ho, warn_fraction=1.0)
     np.testing.assert_allclose(ho.df["analysis.solar.power_POI_limited"], [120.0])
     np.testing.assert_allclose(ho.df["analysis.battery.power_POI_limited"], [-20.0])
+
+
+def test_POI_limit_import_excess_warns(tmp_path):
+    # Importing 30 kW against a 20 kW import limit warns but leaves power unchanged.
+    ho = build_hercules_output(
+        tmp_path,
+        {"solar.power": [100.0, 0.0], "battery.power": [0.0, -30.0]},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 20.0},
+            "solar": SOLAR,
+            "battery": BATTERY,
+        },
+    )
+    with pytest.warns(UserWarning, match="interconnect_limit_import by"):
+        utilities.add_POI_limited_columns(ho)
+    np.testing.assert_allclose(ho.df["analysis.plant.power_export_POI_limited"], [100.0, -30.0])
+    np.testing.assert_allclose(ho.df["analysis.battery.power_POI_limited"], [0.0, -30.0])
 
 
 def test_POI_limit_unknown_component_in_order_raises(tmp_path):
@@ -107,7 +149,10 @@ def test_POI_limit_unknown_component_in_order_raises(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     with pytest.raises(ValueError, match="unknown components"):
         utilities.add_POI_limited_columns(ho, curtailment_order=["wind_farm"])
@@ -118,7 +163,10 @@ def test_energy_defaults_to_POI_limited_export(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [120.0, 90.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
         dt=3600.0,
     )
     with pytest.warns(UserWarning):
@@ -131,7 +179,10 @@ def test_energy_total_annual_and_simulation_hours(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [1000.0, 3000.0]},
-        {"plant": {"interconnect_limit": 5000.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 5000.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
         dt=3600.0,
     )
     assert utilities.compute_simulation_hours(ho) == pytest.approx(2.0)
@@ -150,7 +201,10 @@ def test_energy_hourly_column(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [1000.0, 1000.0, 3000.0, 3000.0]},
-        {"plant": {"interconnect_limit": 5000.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 5000.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
         dt=1800.0,
     )
     hourly = utilities.compute_energy_hourly_MWh_column(ho, "solar.power")
@@ -162,7 +216,10 @@ def test_capacity_factor_ratings(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0, 100.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     assert utilities.compute_capacity_factor(ho, "solar.power") == pytest.approx(0.5)
     assert utilities.compute_capacity_factor(ho) == pytest.approx(0.75)
@@ -177,7 +234,10 @@ def test_non_default_index_raises(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0, 80.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     ho.df = ho.df.iloc[::-1]
     with pytest.raises(ValueError, match="RangeIndex"):
@@ -189,7 +249,10 @@ def test_add_columns_checks_time_and_overwrite(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"solar.power": [50.0, 80.0]},
-        {"plant": {"interconnect_limit": 100.0}, "solar": SOLAR},
+        {
+            "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
+            "solar": SOLAR,
+        },
     )
     df = pd.DataFrame({"time_utc": ho.df["time_utc"].copy(), "analysis.flag": [0, 1]})
     utilities.add_columns(ho, df)

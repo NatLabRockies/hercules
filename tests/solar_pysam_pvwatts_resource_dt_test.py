@@ -85,7 +85,7 @@ def _build_h_dict(solar_input_filename, starttime_utc, endtime_utc, dt, use_reso
         "verbose": False,
         "step": 0,
         "time": 0.0,
-        "plant": {"interconnect_limit": 60000.0},
+        "plant": {"interconnect_limit_export": 60000.0, "interconnect_limit_import": 0.0},
         "solar_farm": {
             "component_type": "SolarPySAMPVWatts",
             "solar_input_filename": str(solar_input_filename),

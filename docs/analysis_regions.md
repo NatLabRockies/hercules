@@ -33,7 +33,7 @@ time series are built from).
 
 `capacity_market.compute_capacity_accredited_seasonal_MW(ho, region, component)` is the
 class fraction times the component's rated AC power (`capacity_rated`, or
-`power_discharge_max` for storage), capped at `plant.interconnect_limit`.
+`power_discharge_max` for storage), capped at `plant.interconnect_limit_export`.
 `compute_capacity_accredited_MW` is the day-weighted mean over seasons and
 `compute_revenue_capacity_annual` sums accredited MW x price x days per season. Both accept
 seasonal values from a region module.

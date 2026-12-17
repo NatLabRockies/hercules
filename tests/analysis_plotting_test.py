@@ -6,7 +6,7 @@ from hercules.analysis import plotting
 from tests.test_inputs.analysis_output import build_hercules_output
 
 H_DICT = {
-    "plant": {"interconnect_limit": 1500.0},
+    "plant": {"interconnect_limit_export": 1500.0, "interconnect_limit_import": 0.0},
     "solar": {"component_type": "SolarPySAMPVWatts"},
 }
 
