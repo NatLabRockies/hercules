@@ -428,7 +428,8 @@ def load_hercules_input(filename):
         if not isinstance(h_dict["plant"][key], (float, int)):
             raise ValueError(f"plant.{key} must be a number in input file {filename}")
 
-    if h_dict["plant"]["interconnect_limit_import"] < 0:
+    import_limit = h_dict["plant"]["interconnect_limit_import"]
+    if np.isnan(import_limit) or import_limit < 0:
         raise ValueError(
             f"plant.interconnect_limit_import must be non-negative (.inf for no limit) "
             f"in input file {filename}"
