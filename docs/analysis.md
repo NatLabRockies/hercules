@@ -78,7 +78,7 @@ uses the full-resolution data.
 ### Interactive exploration
 
 For long, high-resolution outputs (e.g. two years at 1 s), `plotting.serve_timeseries_plotly`
-serves the same figure as a [Dash](https://dash.plotly.com) app. The full data stays in
+serves the same figure as a [Dash](https://dash.plotly.com) app. This enables the figure to be on a server that can be viewed remotely, which is a good option if the output is too large for local exploration. The full data stays in
 Python; on every zoom or pan the visible range is re-decimated to `n_points` (default 2000)
 points per trace, so you can go from the whole simulation down to single steps. It takes
 the same row arguments as `plot_timeseries_plotly` and blocks until stopped (Ctrl+C).
