@@ -295,7 +295,10 @@ def serve_timeseries_plotly(
     port: int = 8050,
     host: str = "127.0.0.1",
 ) -> None:
-    """Serve the ``plot_timeseries_plotly`` figure as a Dash app that re-decimates on zoom. This enables interactive plot viewing where the plot is hosted on a remote server which can be accessed through a terminal. The backend of the plot provides the correct data slice for the current view.
+    """Serve the ``plot_timeseries_plotly`` figure as a Dash app that re-decimates on zoom. This
+    enables interactive plot viewing where the plot is hosted on a remote server which can be
+    accessed through a terminal. The backend of the plot provides the correct data slice for the
+    current view.
 
     The full-resolution ``ho.df`` stays in Python; on every zoom or pan the visible range is
     min/max-decimated to at most ``n_points`` points per trace and sent to the browser.
