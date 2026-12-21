@@ -16,6 +16,7 @@ parts:
     chapters:
     - file: key_concepts
     - file: units
+    - file: nomenclature
     - file: timing
     - file: h_dict
     - file: hybrid_plant
@@ -36,6 +37,11 @@ parts:
     - file: combined_cycle_plant
     - file: thermal_plant
     - file: linear_generator
+  - caption: Analysis
+    chapters:
+    - file: analysis
+    - file: analysis_regions
+    - file: analysis_enpax_profast
   - caption: Inputs
     chapters:
     - file: hercules_input

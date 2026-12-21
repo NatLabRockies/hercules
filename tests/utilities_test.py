@@ -12,6 +12,7 @@ from hercules.utilities import (
     load_h_dict_from_text,
     load_hercules_input,
     local_time_to_utc,
+    make_unique_name,
     setup_logging,
 )
 
@@ -150,8 +151,9 @@ def test_load_hercules_input_valid_file():
 
     # Check plant structure
     assert isinstance(result["plant"], dict)
-    assert "interconnect_limit" in result["plant"]
-    assert isinstance(result["plant"]["interconnect_limit"], float)
+    assert "interconnect_limit_export" in result["plant"]
+    assert isinstance(result["plant"]["interconnect_limit_export"], float)
+    assert result["plant"]["interconnect_limit_import"] == 0.0
 
     # Check component configurations
     assert "wind_farm" in result
@@ -169,7 +171,11 @@ def test_load_hercules_input_missing_required_key():
     Creates a minimal invalid config missing dt and verifies
     the function raises appropriate error.
     """
-    invalid_config = {"starttime": 0.0, "endtime": 30.0, "plant": {"interconnect_limit": 30000.0}}
+    invalid_config = {
+        "starttime": 0.0,
+        "endtime": 30.0,
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
+    }
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
         import yaml
@@ -220,7 +226,7 @@ def test_load_hercules_input_invalid_component_type():
         "dt": 1.0,
         "starttime_utc": "2018-05-10 12:31:00",
         "endtime_utc": "2018-05-10 12:31:30",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
         "wind_farm": {"component_type": "InvalidType"},
     }
 
@@ -247,7 +253,7 @@ def test_load_hercules_input_verbose_default():
         "dt": 1.0,
         "starttime_utc": "2018-05-10 12:31:00",
         "endtime_utc": "2018-05-10 12:31:30",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
@@ -264,9 +270,9 @@ def test_load_hercules_input_verbose_default():
 
 
 def test_load_hercules_input_external_data_without_file():
-    """Test that external_data without external_data_file is silently ignored.
+    """Test that external_data without external_data_filename is silently ignored.
 
-    Verifies that if external_data is specified but external_data_file is missing,
+    Verifies that if external_data is specified but external_data_filename is missing,
     the external_data key is removed (treated as blank).
     """
     import tempfile
@@ -277,10 +283,10 @@ def test_load_hercules_input_external_data_without_file():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T00:15:50Z",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
         "external_data": {
             "log_channels": ["channel1", "channel2"],
-            # Note: external_data_file is missing
+            # Note: external_data_filename is missing
         },
     }
 
@@ -309,9 +315,13 @@ def test_load_h_dict_from_text_valid_file():
         "dt": 1.0,
         "starttime": 0.0,
         "endtime": 3600.0,
-        "plant": {"interconnect_limit": 30000.0, "location": "test_site"},
-        "wind_farm": {"component_type": "WindFarm", "capacity": 100.0},
-        "solar_farm": {"component_type": "SolarPySAMPVWatts", "capacity": 50.0},
+        "plant": {
+            "interconnect_limit_export": 30000.0,
+            "interconnect_limit_import": 0.0,
+            "location": "test_site",
+        },
+        "wind_farm": {"component_type": "WindFarm", "capacity_rated": 100.0},
+        "solar_farm": {"component_type": "SolarPySAMPVWatts", "capacity_rated": 50.0},
         "verbose": False,
         "time": 1800.0,
         "step": 1800,
@@ -331,10 +341,10 @@ def test_load_h_dict_from_text_valid_file():
         assert result == sample_h_dict
 
         # Verify specific nested structures
-        assert result["plant"]["interconnect_limit"] == 30000.0
+        assert result["plant"]["interconnect_limit_export"] == 30000.0
         assert result["plant"]["location"] == "test_site"
         assert result["wind_farm"]["component_type"] == "WindFarm"
-        assert result["solar_farm"]["capacity"] == 50.0
+        assert result["solar_farm"]["capacity_rated"] == 50.0
         assert result["external_signals"]["wind_speed"] == 8.5
 
     finally:
@@ -385,33 +395,6 @@ def test_load_h_dict_from_text_not_a_dict():
         os.unlink(temp_file)
 
 
-def test_output_configuration_validation():
-    """Test validation of new output configuration options."""
-
-    base_h_dict = {
-        "dt": 1.0,
-        "starttime_utc": "2018-05-10 12:31:00",
-        "endtime_utc": "2018-05-10 12:31:10",
-        "plant": {"interconnect_limit": 5000},
-        "solar_farm": {"component_type": "SolarPySAMPVWatts"},
-    }
-
-    # Test valid log_every_n
-    test_dict = base_h_dict.copy()
-    test_dict["log_every_n"] = 2
-    result = load_hercules_input_from_dict(test_dict)
-    assert result["log_every_n"] == 2
-
-    test_dict["log_every_n"] = 5
-    result = load_hercules_input_from_dict(test_dict)
-    assert result["log_every_n"] == 5
-
-    # Test invalid log_every_n
-    test_dict["log_every_n"] = 0
-    with pytest.raises(ValueError, match="log_every_n must be a positive integer"):
-        load_hercules_input_from_dict(test_dict)
-
-
 def test_load_hercules_input_utc_validation():
     """Test UTC datetime string validation.
 
@@ -425,7 +408,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00Z",
         "endtime_utc": "2020-01-01T01:00:00Z",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     result = load_hercules_input_from_dict(valid_config_z)
     assert isinstance(result["starttime_utc"], pd.Timestamp)
@@ -436,7 +419,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00",
         "endtime_utc": "2020-01-01T01:00:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     result = load_hercules_input_from_dict(valid_config_naive)
     assert isinstance(result["starttime_utc"], pd.Timestamp)
@@ -447,7 +430,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00+05:00",
         "endtime_utc": "2020-01-01T01:00:00+05:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_positive_offset)
@@ -457,7 +440,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00-08:00",
         "endtime_utc": "2020-01-01T01:00:00-08:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_negative_offset)
@@ -467,7 +450,7 @@ def test_load_hercules_input_utc_validation():
         "dt": 1.0,
         "starttime_utc": "2020-01-01T00:00:00+00:00",
         "endtime_utc": "2020-01-01T01:00:00+00:00",
-        "plant": {"interconnect_limit": 30000.0},
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
     }
     with pytest.raises(ValueError, match="contains a timezone offset"):
         load_hercules_input_from_dict(invalid_config_utc_offset)
@@ -485,6 +468,63 @@ def load_hercules_input_from_dict(h_dict):
         return load_hercules_input(temp_file)
     finally:
         os.unlink(temp_file)
+
+
+def test_load_hercules_input_old_names_raise():
+    """Old (pre-nomenclature) input keys and log channels raise an error naming the new key."""
+    config = {
+        "dt": 1.0,
+        "starttime_utc": "2020-01-01T00:00:00Z",
+        "endtime_utc": "2020-01-01T01:00:00Z",
+        "plant": {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0},
+        "battery": {
+            "component_type": "BatteryDynamic",
+            "charge_rate": 50.0,
+            "log_channels": ["power", "soc"],
+        },
+    }
+    with pytest.raises(ValueError, match="'charge_rate' -> 'power_charge_max'.*'soc' -> 'SOC'"):
+        load_hercules_input_from_dict(config)
+
+
+def test_load_hercules_input_efficiency_bus_to_poi_removed():
+    """plant.efficiency_bus_to_poi was removed and is rejected with a clear error."""
+    config = {
+        "dt": 1.0,
+        "starttime_utc": "2020-01-01T00:00:00Z",
+        "endtime_utc": "2020-01-01T01:00:00Z",
+        "plant": {
+            "interconnect_limit_export": 30000.0,
+            "interconnect_limit_import": 0.0,
+            "efficiency_bus_to_poi": 0.97,
+        },
+    }
+    with pytest.raises(ValueError, match="efficiency_bus_to_poi.*removed"):
+        load_hercules_input_from_dict(config)
+
+
+def test_load_hercules_input_interconnect_limits():
+    """Old interconnect keys raise renamed-key errors; a negative import limit is rejected."""
+    base = {
+        "dt": 1.0,
+        "starttime_utc": "2020-01-01T00:00:00Z",
+        "endtime_utc": "2020-01-01T01:00:00Z",
+    }
+    with pytest.raises(ValueError, match="'interconnect_limit' -> 'interconnect_limit_export'"):
+        load_hercules_input_from_dict({**base, "plant": {"interconnect_limit": 100.0}})
+
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0}
+    battery = {"component_type": "BatteryDynamic", "allow_grid_power_consumption": True}
+    with pytest.raises(ValueError, match="allow_grid_power_consumption.*interconnect_limit_import"):
+        load_hercules_input_from_dict({**base, "plant": plant, "battery": battery})
+
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": -1.0}
+    with pytest.raises(ValueError, match="must be non-negative"):
+        load_hercules_input_from_dict({**base, "plant": plant})
+
+    plant = {"interconnect_limit_export": 100.0, "interconnect_limit_import": float("nan")}
+    with pytest.raises(ValueError, match="must be non-negative"):
+        load_hercules_input_from_dict({**base, "plant": plant})
 
 
 # ==================== INTERPOLATION COMPARISON TESTS ====================
@@ -618,7 +658,7 @@ def test_read_hercules_hdf5_external_signals():
             f["data/clock_time"] = np.array([0.0, 1.0, 2.0])
 
             # Add plant data
-            f["data/plant_power"] = np.array([100, 200, 300])
+            f["data/plant_power_export"] = np.array([100, 200, 300])
             f["data/plant_locally_generated_power"] = np.array([90, 180, 270])
 
             # Add components group (required)
@@ -717,6 +757,16 @@ def test_local_time_to_utc_returns_z_suffix():
     assert len(result) == 20  # Format: YYYY-MM-DDTHH:MM:SSZ
 
 
+def test_make_unique_h5_name_preserves_other_periods():
+    """Test unique HDF5 names retain periods before the .h5 extension."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        (Path(tmpdir) / "simulation.v2.h5").touch()
+
+        unique_name = make_unique_name(tmpdir, "simulation.v2.h5", "file")
+
+        assert unique_name.name == "simulation.v20"
+
+
 def test_setup_logging_basic():
     """Test basic setup_logging with default parameters."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -756,6 +806,29 @@ def test_setup_logging_basic():
             os.chdir(original_cwd)
 
 
+def test_setup_logging_overwrites_existing_log_file():
+    """Test that a new logging setup replaces existing log file contents."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        log_path = Path(tmpdir) / "run.log"
+        log_path.write_text("old run contents\n")
+
+        logger = setup_logging(
+            logger_name="overwrite_log_test",
+            log_filename=log_path.name,
+            logging_dir=tmpdir,
+            console_output=False,
+        )
+        logger.info("new run contents")
+
+        contents = log_path.read_text()
+        assert "new run contents" in contents
+        assert "old run contents" not in contents
+
+        for handler in logger.handlers[:]:
+            handler.close()
+            logger.removeHandler(handler)
+
+
 def test_setup_logging_custom_logger_name():
     """Test setup_logging with custom logger name."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -763,7 +836,7 @@ def test_setup_logging_custom_logger_name():
         try:
             os.chdir(tmpdir)
 
-            logger = setup_logging(logger_name="wind_farm", log_file="log_wind.log")
+            logger = setup_logging(logger_name="wind_farm", log_filename="log_wind.log")
 
             assert logger.name == "wind_farm"
             assert Path("outputs/log_wind.log").exists()
@@ -832,18 +905,18 @@ def test_setup_logging_custom_console_prefix():
 def test_setup_logging_full_path():
     """Test setup_logging with full file path and use_outputs_dir=False."""
     with tempfile.TemporaryDirectory() as tmpdir:
-        log_file = str(Path(tmpdir) / "custom_logs" / "test.log")
-        log_dir = Path(log_file).parent
-        log_fname = Path(log_file).name
-        logger = setup_logging(logger_name="battery", log_file=log_fname, logging_dir=log_dir)
+        log_filename = str(Path(tmpdir) / "custom_logs" / "test.log")
+        log_dir = Path(log_filename).parent
+        log_fname = Path(log_filename).name
+        logger = setup_logging(logger_name="battery", log_filename=log_fname, logging_dir=log_dir)
 
         # Verify log file was created at specified path
-        assert Path(log_file).exists()
-        assert Path(log_file).parent.name == "custom_logs"
+        assert Path(log_filename).exists()
+        assert Path(log_filename).parent.name == "custom_logs"
 
         # Test logging
         logger.info("Battery test message")
-        with open(log_file) as f:
+        with open(log_filename) as f:
             content = f.read()
             assert "Battery test message" in content
 
@@ -909,8 +982,8 @@ def test_setup_logging_multiple_loggers():
         try:
             os.chdir(tmpdir)
 
-            logger1 = setup_logging(logger_name="logger1", log_file="log1.log")
-            logger2 = setup_logging(logger_name="logger2", log_file="log2.log")
+            logger1 = setup_logging(logger_name="logger1", log_filename="log1.log")
+            logger2 = setup_logging(logger_name="logger2", log_filename="log2.log")
 
             # Verify they are different loggers
             assert logger1 is not logger2

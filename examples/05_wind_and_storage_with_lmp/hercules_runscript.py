@@ -3,9 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from hercules.hercules_model import HerculesModel
-from hercules.utilities_examples import ensure_example_inputs_exist, prepare_output_directory
-
-prepare_output_directory()
+from hercules.utilities_examples import ensure_example_inputs_exist
 
 # Ensure example inputs exist
 ensure_example_inputs_exist()
@@ -24,8 +22,8 @@ time_points = pd.date_range(start=start_time, periods=49, freq="5min")
 df = pd.DataFrame(
     {
         "time_utc": time_points,
-        "lmp_da": np.full(49, 10.0),  # Constant $10
-        "lmp_rt": np.linspace(0, 50, 49),  # Ramp from $0 to $50
+        "LMP_DA": np.full(49, 10.0),  # Constant $10
+        "LMP_RT": np.linspace(0, 50, 49),  # Ramp from $0 to $50
     }
 )
 
@@ -47,7 +45,8 @@ class ControllerLMPBased:
         Args:
             h_dict (dict): The hercules input dictionary.
         """
-        self.interconnect_limit = h_dict["plant"]["interconnect_limit"]
+        self.interconnect_limit_export = h_dict["plant"]["interconnect_limit_export"]
+        self.interconnect_limit_import = h_dict["plant"]["interconnect_limit_import"]
         self.charge_threshold = 15.0  # Charge when lmp_rt < $15
         self.discharge_threshold = 35.0  # Discharge when lmp_rt > $35
 
@@ -69,7 +68,7 @@ class ControllerLMPBased:
         wind_farm_power = h_dict["wind_farm"]["power"]
 
         # Get the real-time LMP from external signals
-        lmp_rt = h_dict["external_signals"]["lmp_rt"]
+        lmp_rt = h_dict["external_signals"]["LMP_RT"]
 
         # Battery control based on LMP
         # With hybrid plant sign convention: Positive = discharge, Negative = charge
@@ -84,9 +83,9 @@ class ControllerLMPBased:
             h_dict["battery"]["power_setpoint"] = 0
 
         # Get the limit for battery power
-        # Battery power + wind power must be less than the interconnect limit
-        battery_power_upper_limit = self.interconnect_limit - wind_farm_power
-        battery_power_lower_limit = -1 * self.interconnect_limit - wind_farm_power
+        # Battery power + wind power must stay within the export and import limits
+        battery_power_upper_limit = self.interconnect_limit_export - wind_farm_power
+        battery_power_lower_limit = -1 * self.interconnect_limit_import - wind_farm_power
 
         # Clip to respect interconnect limits
         h_dict["battery"]["power_setpoint"] = np.clip(

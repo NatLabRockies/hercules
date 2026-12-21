@@ -13,15 +13,16 @@ endtime_utc: "2024-06-26T16:59:00Z" # ≈48 hours later (Jun 26, 2024 16:59:00 U
 verbose: False
 
 plant:
-  interconnect_limit: 45000 # kW
+  interconnect_limit_export: 45000 # kW
+  interconnect_limit_import: 0 # kW
 
 wind_farm:
   component_type: WindFarm
   wake_method: no_added_wakes
-  floris_input_file: ../inputs/floris_input_large.yaml
+  floris_input_filename: ../inputs/floris_input_large.yaml
   wind_input_filename: ../inputs/wind_input_large.ftr
-  turbine_file_name: ../inputs/turbine_filter_model.yaml
-  log_file_name: outputs/log_wind_sim.log
+  turbine_filename: ../inputs/turbine_filter_model.yaml
+  log_filename: log_wind_sim.log
   log_channels:
     - power
     - wind_speed_mean_background

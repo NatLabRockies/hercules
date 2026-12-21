@@ -71,7 +71,10 @@ ax.plot(
     color="k",
 )
 ax.axhline(
-    h_dict["plant"]["interconnect_limit"], color="r", linestyle="--", label="Interconnect Limit"
+    h_dict["plant"]["interconnect_limit_export"],
+    color="r",
+    linestyle="--",
+    label="Interconnect Export Limit",
 )
 
 
@@ -80,7 +83,7 @@ ax.set_ylabel("Power [kW]")
 # Plot the battery SOC
 ax = axarr[1]
 
-ax.plot(time_hours, df["battery.soc"], label="Battery SOC", color="k")
+ax.plot(time_hours, df["battery.SOC"], label="Battery SOC", color="k")
 ax.set_ylabel("SOC")
 
 # Plot the battery power and power setpoint
