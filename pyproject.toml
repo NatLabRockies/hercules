@@ -33,7 +33,7 @@ dependencies = [
 "jupyter",
 "netCDF4",
 "tqdm~=4.66",
-"polars~=1.0",
+"polars>=1,<3",
 "pyarrow",
 "h5py~=3.10",
 "NLR-rex[hsds]",
