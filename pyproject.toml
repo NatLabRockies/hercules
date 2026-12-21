@@ -37,6 +37,7 @@ dependencies = [
 "polars~=1.0",
 "pyarrow",
 "h5py~=3.10",
+"numcodecs~=0.17",
 "NLR-rex[hsds]",
 "utm",
 "cartopy",
