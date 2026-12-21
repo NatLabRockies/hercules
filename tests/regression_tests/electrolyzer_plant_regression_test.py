@@ -182,6 +182,7 @@ def test_ElectrolyzerPlant_regression_():
                 "time": t,
                 "plant": {
                     "locally_generated_power": locally_generated_power_test[i],
+                    "interconnect_limit_import": 0.0,
                 },
                 "electrolyzer": {
                     "power_setpoint": np.inf  # Use all locally generated power

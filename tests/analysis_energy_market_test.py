@@ -6,7 +6,7 @@ from hercules.analysis import energy_market
 from tests.test_inputs.analysis_output import build_hercules_output
 
 H_DICT = {
-    "plant": {"interconnect_limit": 1500.0},
+    "plant": {"interconnect_limit_export": 1500.0, "interconnect_limit_import": 0.0},
     "solar": {"component_type": "SolarPySAMPVWatts"},
 }
 
@@ -37,7 +37,7 @@ def test_revenue_charging_is_a_cost(tmp_path):
         tmp_path,
         {"battery.power": [-1000.0], "external_signals.LMP_RT": [10.0]},
         {
-            "plant": {"interconnect_limit": 1500.0},
+            "plant": {"interconnect_limit_export": 1500.0, "interconnect_limit_import": 0.0},
             "battery": {"component_type": "BatteryReservoir"},
         },
         dt=3600.0,
@@ -56,7 +56,10 @@ def test_revenue_two_settlement(tmp_path):
             "external_signals.LMP_RT": [10.0, 20.0],
             "external_signals.LMP_DA": [30.0, 40.0],
         },
-        {"plant": {"interconnect_limit": 3000.0}, "solar": H_DICT["solar"]},
+        {
+            "plant": {"interconnect_limit_export": 3000.0, "interconnect_limit_import": 0.0},
+            "solar": H_DICT["solar"],
+        },
         dt=3600.0,
     )
     totals = energy_market.compute_revenue_two_settlement_total(
@@ -80,7 +83,7 @@ def test_revenue_TBX_hourly(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"external_signals.LMP_DA": prices},
-        {"plant": {"interconnect_limit": 1.0}},
+        {"plant": {"interconnect_limit_export": 1.0, "interconnect_limit_import": 0.0}},
         dt=3600.0,
     )
     assert energy_market.compute_revenue_TBX_total(ho, 2000.0) == pytest.approx(160.0)
@@ -111,7 +114,7 @@ def test_revenue_TBX_sub_hourly_blocks(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"external_signals.LMP_RT": prices},
-        {"plant": {"interconnect_limit": 1.0}},
+        {"plant": {"interconnect_limit_export": 1.0, "interconnect_limit_import": 0.0}},
         dt=300.0,
     )
     kwargs = {"duration_hours": 1.0, "LMP_column": "external_signals.LMP_RT"}
@@ -132,7 +135,7 @@ def test_revenue_TBX_day_timezone(tmp_path):
     ho = build_hercules_output(
         tmp_path,
         {"external_signals.LMP_DA": prices},
-        {"plant": {"interconnect_limit": 1.0}},
+        {"plant": {"interconnect_limit_export": 1.0, "interconnect_limit_import": 0.0}},
         dt=3600.0,
     )
     assert energy_market.compute_revenue_TBX_total(ho, 1000.0) == pytest.approx(400.0)

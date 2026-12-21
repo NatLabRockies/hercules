@@ -13,7 +13,8 @@ endtime_utc: "2020-03-01T05:00:30Z" # 30 seconds later
 verbose: False
 
 plant:
-  interconnect_limit: 30000.0 #kW
+  interconnect_limit_export: 30000.0 #kW
+  interconnect_limit_import: 0.0 #kW
 
 wind_farm:
   component_type: WindFarm

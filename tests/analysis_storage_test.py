@@ -6,7 +6,7 @@ from hercules.analysis import storage
 from tests.test_inputs.analysis_output import build_hercules_output
 
 H_DICT = {
-    "plant": {"interconnect_limit": 1000.0},
+    "plant": {"interconnect_limit_export": 1000.0, "interconnect_limit_import": 0.0},
     "battery": {
         "component_type": "BatteryReservoir",
         "energy_capacity": 200.0,

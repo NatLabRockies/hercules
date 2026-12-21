@@ -314,7 +314,8 @@ starttime_utc: "2020-06-15T12:00:00Z"
 endtime_utc: "2020-06-15T13:00:00Z"  # 1 hour simulation
 
 plant:
-  interconnect_limit: 50000  # kW
+  interconnect_limit_export: 50000  # kW
+  interconnect_limit_import: 0  # kW
 
 wind_farm:
   component_type: WindFarm

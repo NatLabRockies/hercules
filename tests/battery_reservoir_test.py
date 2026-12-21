@@ -17,10 +17,10 @@ def make_reservoir_battery(dt=1.0, **params):
     return BatteryReservoir(test_h_dict, "battery")
 
 
-def step_inputs(P_avail, P_signal):
+def step_inputs(P_avail, P_signal, P_import=0.0):
     return {
         "battery": {"power_setpoint": P_signal},
-        "plant": {"locally_generated_power": P_avail},
+        "plant": {"locally_generated_power": P_avail, "interconnect_limit_import": P_import},
     }
 
 
@@ -36,7 +36,6 @@ def test_BR_init():
     assert br.roundtrip_efficiency == 1.0
     assert br.time_constant_self_discharge == np.inf
     assert br.retention == 1.0
-    assert not br.allow_grid_power_consumption
     assert br.power_charge == 0.0
 
 
@@ -62,13 +61,13 @@ def test_BR_energy_constraint():
     assert_almost_equal(br.energy, br.energy_max)
 
 
-def test_BR_allow_grid_power_consumption():
-    # Grid charging ignores locally generated power; otherwise charging is capped by it
-    br = make_reservoir_battery(allow_grid_power_consumption=True)
-    assert br.step(step_inputs(P_avail=0.25e3, P_signal=1e3))["battery"]["power"] == 1e3
-
-    br = make_reservoir_battery(allow_grid_power_consumption=False)
-    assert br.step(step_inputs(P_avail=0.25e3, P_signal=1e3))["battery"]["power"] == 0.25e3
+def test_BR_interconnect_limit_import():
+    # 30 MW battery, 20 MW import limit: 20 MW from the grid alone, 30 MW with local power
+    br = make_reservoir_battery(power_charge_max=30e3)
+    out = br.step(step_inputs(P_avail=0.0, P_signal=30e3, P_import=20e3))
+    assert out["battery"]["power"] == 20e3
+    out = br.step(step_inputs(P_avail=15e3, P_signal=30e3, P_import=20e3))
+    assert out["battery"]["power"] == 30e3
 
 
 def test_BR_charge_and_discharge_time():

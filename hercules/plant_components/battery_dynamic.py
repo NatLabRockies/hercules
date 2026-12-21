@@ -75,7 +75,6 @@ class BatteryDynamic(ComponentBase):
                     Values above 0.0 indicate a deviation from nameplate
                     performance (e.g., degradation) and reduce deliverable energy.
                 - initial_conditions: Dictionary with initial SOC
-                - allow_grid_power_consumption: Optional, defaults to False
                 - roundtrip_efficiency: Optional roundtrip efficiency (0-1), applied
                     on charging
                 - time_constant_self_discharge: Optional self-discharge time constant
@@ -117,14 +116,6 @@ class BatteryDynamic(ComponentBase):
         # Ramp up/down limits [kW/s]
         self.ramp_rate_min = -np.inf
         self.ramp_rate_max = np.inf
-
-        # Flag for allowing grid to charge the battery
-        if "allow_grid_power_consumption" in h_dict[self.component_name].keys():
-            self.allow_grid_power_consumption = h_dict[self.component_name][
-                "allow_grid_power_consumption"
-            ]
-        else:
-            self.allow_grid_power_consumption = False
 
         # Roundtrip efficiency is applied entirely on charging, so stored energy equals
         # deliverable energy and discharge duration = energy_capacity / power_discharge_max.
@@ -183,7 +174,8 @@ class BatteryDynamic(ComponentBase):
             h_dict (dict): Dictionary containing simulation state including:
                 - <component_name>.power_setpoint: Requested power in kW (positive is
                   charging)
-                - plant.locally_generated_power: Available power for charging [kW]
+                - plant.locally_generated_power: Local power available for charging [kW]
+                - plant.interconnect_limit_import: Grid power available for charging [kW]
 
         Returns:
             dict: Updated h_dict with battery outputs stored under self.component_name
@@ -197,10 +189,10 @@ class BatteryDynamic(ComponentBase):
         if np.isnan(power_setpoint):
             raise ValueError(f"{self.component_name}: power_setpoint is NaN")
 
-        if self.allow_grid_power_consumption:
-            power_charge_available = np.inf
-        else:
-            power_charge_available = h_dict["plant"]["locally_generated_power"]  # [kW]
+        power_charge_available = (
+            h_dict["plant"]["locally_generated_power"]
+            + h_dict["plant"]["interconnect_limit_import"]
+        )  # [kW]
 
         power_charge, power_reject_charge = self.control(power_charge_available, power_setpoint)
 

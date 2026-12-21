@@ -7,7 +7,7 @@ at a shared POI) live in the region modules and can pass their seasonal accredit
 
 import calendar
 
-from hercules.analysis.utilities import _interconnect_limit
+from hercules.analysis.utilities import _interconnect_limit_export
 from hercules.hercules_output import HerculesOutput
 
 _RESOURCE_CLASS = {
@@ -34,12 +34,12 @@ def _resource_class(ho: HerculesOutput, component: str) -> str:
 
 
 def _rating_kW(ho: HerculesOutput, component: str) -> float:
-    """Return a component's rated AC power (kW), capped at the interconnect limit."""
+    """Return a component's rated AC power (kW), capped at the export limit."""
     config = ho.metadata["h_dict"][component]
     rating = config.get("capacity_rated", config.get("power_discharge_max"))
     if rating is None:
         raise ValueError(f"No capacity_rated or power_discharge_max for '{component}'.")
-    return min(float(rating), _interconnect_limit(ho))
+    return min(float(rating), _interconnect_limit_export(ho))
 
 
 def _days_per_season(region: dict, year: int) -> dict[str, int]:
@@ -64,7 +64,7 @@ def compute_capacity_accredited_seasonal_MW(
     """Return a component's accredited capacity by season (MW).
 
     Accredited capacity is the region's seasonal accreditation fraction for the resource
-    class times the component's rated AC power, capped at the interconnect limit.
+    class times the component's rated AC power, capped at the export limit.
 
     Args:
         ho (HerculesOutput): Hercules output.

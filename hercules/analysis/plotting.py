@@ -15,7 +15,7 @@ from dash import Dash, dcc, Input, no_update, Output
 from plotly.subplots import make_subplots
 
 from hercules.analysis.utilities import (
-    _interconnect_limit,
+    _interconnect_limit_export,
     _require_default_index,
     add_POI_limited_columns,
     POWER_EXPORT_POI_LIMITED,
@@ -160,7 +160,7 @@ def _build_figure(
             )
     if export_row is not None:
         fig.add_hline(
-            y=_interconnect_limit(ho),
+            y=_interconnect_limit_export(ho),
             line_dash="dash",
             line_color="gray",
             row=export_row,
@@ -231,7 +231,7 @@ def plot_timeseries_plotly(
     """Plot columns of one simulation as plotly rows that share the time axis.
 
     Rows, top to bottom: one per entry of ``columns``; then (optionally) plant export with its
-    POI-limited value and the interconnect limit; then the LMP columns that exist.
+    POI-limited value and the export limit; then the LMP columns that exist.
 
     Args:
         ho (HerculesOutput): Hercules output.

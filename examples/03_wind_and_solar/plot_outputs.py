@@ -45,7 +45,10 @@ ax.plot(
     color="k",
 )
 ax.axhline(
-    h_dict["plant"]["interconnect_limit"], color="r", linestyle="--", label="Interconnect Limit"
+    h_dict["plant"]["interconnect_limit_export"],
+    color="r",
+    linestyle="--",
+    label="Interconnect Export Limit",
 )
 
 ax.grid(True)

@@ -16,7 +16,7 @@
 
 import pandas as pd
 
-plant = {"interconnect_limit": 30000.0}
+plant = {"interconnect_limit_export": 30000.0, "interconnect_limit_import": 0.0}
 
 wind_farm = {
     "component_type": "WindFarm",

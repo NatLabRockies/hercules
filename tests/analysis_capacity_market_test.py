@@ -18,7 +18,7 @@ REGION = {
     },
 }
 H_DICT = {
-    "plant": {"interconnect_limit": 1000.0},
+    "plant": {"interconnect_limit_export": 1000.0, "interconnect_limit_import": 0.0},
     "battery": {"component_type": "BatteryReservoir", "power_discharge_max": 100.0},
     "solar": {"component_type": "SolarPySAMPVWatts", "capacity_rated": 1500.0},
 }

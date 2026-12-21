@@ -15,7 +15,7 @@ from hercules.analysis.regions.region_data import load_region
 from hercules.analysis.utilities import (
     _component_names,
     _get_column,
-    _interconnect_limit,
+    _interconnect_limit_export,
     _require_default_index,
 )
 from hercules.hercules_output import HerculesOutput
@@ -126,7 +126,7 @@ def compute_capacity_accredited_seasonal_MW(
 
     where ``P_h`` is the hourly mean ``power_hypothetical`` of the generators (shared in
     proportion between generators), ``A_h`` the storage's available discharge and ``POI`` the
-    interconnect limit. Seasons without RA hours in the simulation keep the class-level
+    export limit. Seasons without RA hours in the simulation keep the class-level
     value. Without storage the result equals
     ``capacity_market.compute_capacity_accredited_seasonal_MW``.
 
@@ -156,7 +156,7 @@ def compute_capacity_accredited_seasonal_MW(
     storage = [c for c, resource_class in classes.items() if resource_class == "battery"]
     if not storage:
         return seasonal
-    POI = _interconnect_limit(ho)
+    POI = _interconnect_limit_export(ho)
     if component in storage:
         storage_rated = sum(float(h_dict[s]["power_discharge_max"]) for s in storage)
         rating = float(h_dict[component]["power_discharge_max"])

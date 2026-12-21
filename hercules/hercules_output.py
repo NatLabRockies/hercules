@@ -289,11 +289,12 @@ class HerculesOutput:
 
         h_dict = self.metadata.get("h_dict", {})
         plant_config = h_dict.get("plant", {})
-        interconnect_limit = plant_config.get("interconnect_limit", 0)
-        if interconnect_limit > 0:
-            print(f"   Interconnect Limit: {interconnect_limit / 1000:.1f} MW")
-        else:
-            print("   Interconnect Limit: Not available")
+        for direction in ["export", "import"]:
+            limit = plant_config.get(f"interconnect_limit_{direction}")
+            if limit is None:
+                print(f"   Interconnect Limit ({direction}): Not available")
+            else:
+                print(f"   Interconnect Limit ({direction}): {limit / 1000:.1f} MW")
 
         for name in h_dict.get("component_names", []):
             config = h_dict.get(name, {})

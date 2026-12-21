@@ -12,7 +12,7 @@ from openpyxl import Workbook
 from tests.test_inputs.analysis_output import build_hercules_output
 
 H_DICT = {
-    "plant": {"interconnect_limit": 100.0},
+    "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
     "solar": {"component_type": "SolarPySAMPVWatts", "capacity_rated": 150.0},
     "battery": {"component_type": "BatteryReservoir", "power_discharge_max": 50.0},
 }
@@ -124,7 +124,7 @@ def test_miso_shared_POI_multiple_storage(tmp_path):
     start = pd.Timestamp("2023-06-19T20:00Z").timestamp()
     battery = {"component_type": "BatteryReservoir", "power_discharge_max": 100.0}
     h_dict = {
-        "plant": {"interconnect_limit": 100.0},
+        "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
         "solar": H_DICT["solar"],
         "battery_1": battery,
         "battery_2": battery,
@@ -144,7 +144,7 @@ def test_miso_shared_POI_multiple_storage(tmp_path):
 def test_miso_oversized_storage_capped_at_POI_once(tmp_path):
     # A 200 kW battery behind a 100 kW POI is accredited on 100 kW, not 50 kW.
     h_dict = {
-        "plant": {"interconnect_limit": 100.0},
+        "plant": {"interconnect_limit_export": 100.0, "interconnect_limit_import": 0.0},
         "battery": {"component_type": "BatteryReservoir", "power_discharge_max": 200.0},
     }
     ho = build_hercules_output(tmp_path, {"battery.power": [0.0]}, h_dict)
