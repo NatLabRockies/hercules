@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -546,28 +553,28 @@
 | Time (min) | Event Type | Setpoint | State | Description |
 |------------|------------|----------|-------|-------------|
 | 0 | Initial | 0 | OFF (0) | Turbine starts off, `time_in_state` begins counting |
-| 40 | Command | → 100 MW | OFF (0) | Setpoint changes to full power, but `min_down_time` (60 min) not yet satisfied—turbine remains off |
-| 60 | State | 100 MW | → HOT STARTING (1) | `min_down_time` satisfied, turbine begins hot starting sequence |
+| 40 | Command | → 100 MW | OFF (0) | Setpoint changes to full power, but `down_time_min` (60 min) not yet satisfied—turbine remains off |
+| 60 | State | 100 MW | → HOT STARTING (1) | `down_time_min` satisfied, turbine begins hot starting sequence |
 | ~64 | State | 100 MW | HOT STARTING (1) | `hot_readying_time` (~4.2 min) complete, run-up ramp begins |
-| ~68 | State | 100 MW | → ON (4) | Power reaches P_min (20 MW) after `hot_startup_time` (~8.2 min), turbine now operational |
-| ~76 | Ramp | 100 MW | ON (4) | Power reaches 100 MW (ramped at 10 MW/min from P_min) |
+| ~68 | State | 100 MW | → ON (4) | Power reaches power_min (20 MW) after `startup_time_hot` (~8.2 min), turbine now operational |
+| ~76 | Ramp | 100 MW | ON (4) | Power reaches 100 MW (ramped at 10 MW/min from power_min) |
 | 120 | Command | → 50 MW | ON (4) | Setpoint reduced to 50% capacity |
 | ~125 | Ramp | 50 MW | ON (4) | Power reaches 50 MW (ramped down at 10 MW/min) |
-| 180 | Command | → 10 MW | ON (4) | Setpoint reduced to 10% (below P_min), power clamped to P_min |
-| ~183 | Ramp | 10 MW | ON (4) | Power reaches P_min (20 MW), cannot go lower |
+| 180 | Command | → 10 MW | ON (4) | Setpoint reduced to 10% (below power_min), power clamped to power_min |
+| ~183 | Ramp | 10 MW | ON (4) | Power reaches power_min (20 MW), cannot go lower |
 | 210 | Command | → 100 MW | ON (4) | Setpoint increased to full power |
 | ~218 | Ramp | 100 MW | ON (4) | Power reaches 100 MW |
-| 240 | Command + State | → 0 | → STOPPING (5) | Shutdown command; `min_up_time` satisfied (~172 min on), begins stopping sequence |
+| 240 | Command + State | → 0 | → STOPPING (5) | Shutdown command; `up_time_min` satisfied (~172 min on), begins stopping sequence |
 | ~250 | State | 0 | → OFF (0) | Power reaches 0 (ramped down at 10 MW/min), turbine off |
 | 360 | End | 0 | OFF (0) | Simulation ends | -->
 <section id="key-behaviors-demonstrated">
 <h3>Key Behaviors Demonstrated<a class="headerlink" href="#key-behaviors-demonstrated" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong>Minimum down time</strong>: The turbine cannot start until <code class="docutils literal notranslate"><span class="pre">min_down_time</span></code> (60 min) is satisfied, even though the command is issued at 40 min</p></li>
-<li><p><strong>Hot startup sequence</strong>: After <code class="docutils literal notranslate"><span class="pre">min_down_time</span></code>, the turbine enters HOT STARTING, waits through <code class="docutils literal notranslate"><span class="pre">hot_readying_time</span></code>, then ramps to P_min using <code class="docutils literal notranslate"><span class="pre">run_up_rate</span></code></p></li>
+<li><p><strong>Minimum down time</strong>: The turbine cannot start until <code class="docutils literal notranslate"><span class="pre">down_time_min</span></code> (60 min) is satisfied, even though the command is issued at 40 min</p></li>
+<li><p><strong>Hot startup sequence</strong>: After <code class="docutils literal notranslate"><span class="pre">down_time_min</span></code>, the turbine enters HOT STARTING, waits through <code class="docutils literal notranslate"><span class="pre">hot_readying_time</span></code>, then ramps to power_min using <code class="docutils literal notranslate"><span class="pre">run_up_rate</span></code></p></li>
 <li><p><strong>Ramp rate constraints</strong>: All power changes in ON state are limited by <code class="docutils literal notranslate"><span class="pre">ramp_rate</span></code> (10 MW/min)</p></li>
-<li><p><strong>Minimum stable load</strong>: When commanded to 10 MW (below P_min = 20 MW), power is clamped to P_min</p></li>
-<li><p><strong>Minimum up time</strong>: Shutdown is allowed immediately at 240 min because <code class="docutils literal notranslate"><span class="pre">min_up_time</span></code> (60 min) was satisfied long ago</p></li>
+<li><p><strong>Minimum stable load</strong>: When commanded to 10 MW (below power_min = 20 MW), power is clamped to power_min</p></li>
+<li><p><strong>Minimum up time</strong>: Shutdown is allowed immediately at 240 min because <code class="docutils literal notranslate"><span class="pre">up_time_min</span></code> (60 min) was satisfied long ago</p></li>
 <li><p><strong>Stopping sequence</strong>: The turbine ramps down to zero at <code class="docutils literal notranslate"><span class="pre">ramp_rate</span></code> before transitioning to OFF</p></li>
 </ul>
 </section>

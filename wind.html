@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -529,7 +536,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#common-outputs">Common Outputs</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#windfarm-only-outputs">WindFarm-Only Outputs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#windfarm-only-inputs">WindFarm-Only Inputs</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#logging-configuration">Logging Configuration</a><ul class="nav section-nav flex-column">
@@ -558,7 +565,7 @@
 </section>
 <section id="windfarm-with-dynamic-wake-method">
 <h2>WindFarm (with Dynamic wake method)<a class="headerlink" href="#windfarm-with-dynamic-wake-method" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> is a comprehensive wind farm simulator. When <code class="docutils literal notranslate"><span class="pre">wake_method=&quot;dynamic&quot;</span></code> (the default), <code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> computes wake effects dynamically at each time step (or at intervals specified by <code class="docutils literal notranslate"><span class="pre">floris_update_time_s</span></code>). It focuses on meso-scale phenomena by applying a separate wind speed time signal to each turbine model derived from data. This model combines FLORIS wake modeling with detailed turbine dynamics for long-term wind farm performance analysis.</p>
+<p><code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> is a comprehensive wind farm simulator. When <code class="docutils literal notranslate"><span class="pre">wake_method=&quot;dynamic&quot;</span></code> (the default), <code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> computes wake effects dynamically at each time step (or at intervals specified by <code class="docutils literal notranslate"><span class="pre">floris_update_time</span></code>). It focuses on meso-scale phenomena by applying a separate wind speed time signal to each turbine model derived from data. This model combines FLORIS wake modeling with detailed turbine dynamics for long-term wind farm performance analysis.</p>
 <p><strong>Use this model when:</strong></p>
 <ul class="simple">
 <li><p>Turbines have individual power setpoints or non-uniform operation</p></li>
@@ -588,11 +595,11 @@
 <h3>WindFarm Required Parameters<a class="headerlink" href="#windfarm-required-parameters" title="Link to this heading">#</a></h3>
 <p>Required parameters for WindFarm in <a class="reference internal" href="h_dict.html"><span class="std std-doc">h_dict</span></a> (see <a class="reference internal" href="timing.html"><span class="std std-doc">timing</span></a> for time-related parameters):</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">floris_input_file</span></code>: FLORIS farm configuration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">floris_input_filename</span></code>: FLORIS farm configuration</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_input_filename</span></code>: Wind resource data file</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wake_method</span></code>: One of <code class="docutils literal notranslate"><span class="pre">&quot;dynamic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;precomputed&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;no_added_wakes&quot;</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">&quot;dynamic&quot;</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">floris_update_time_s</span></code>: How often to update FLORIS (the last <code class="docutils literal notranslate"><span class="pre">floris_update_time_s</span></code> seconds are averaged as input). Required for <code class="docutils literal notranslate"><span class="pre">&quot;dynamic&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;precomputed&quot;</span></code> wake methods; for <code class="docutils literal notranslate"><span class="pre">&quot;no_added_wakes&quot;</span></code>, this parameter is not required and ignored if provided.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">turbine_file_name</span></code>: Turbine model configuration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">floris_update_time</span></code>: How often to update FLORIS (the last <code class="docutils literal notranslate"><span class="pre">floris_update_time</span></code> seconds are averaged as input). Required for <code class="docutils literal notranslate"><span class="pre">&quot;dynamic&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;precomputed&quot;</span></code> wake methods; for <code class="docutils literal notranslate"><span class="pre">&quot;no_added_wakes&quot;</span></code>, this parameter is not required and ignored if provided.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">turbine_filename</span></code>: Turbine model configuration</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">log_channels</span></code>: List of output channels to log. See <a class="reference internal" href="#wind-logging-configuration"><span class="std std-ref">Logging Configuration</span></a> section below for details.</p></li>
 </ul>
 </section>
@@ -638,19 +645,26 @@
 <p>All four components provide these outputs in the h_dict at each simulation step:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">power</span></code>: Total wind farm power (kW)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>: Total uncurtailed wind farm power (kW)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">turbine_powers</span></code>: Individual turbine power outputs (array, kW)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">turbine_powers_hypothetical</span></code>: Individual uncurtailed turbine powers (array, kW)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speed_mean_background</span></code>: Farm-average background wind speed (m/s)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speed_mean_withwakes</span></code>: Farm-average with-wakes wind speed (m/s)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_direction_mean</span></code>: Farm-average wind direction (degrees)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speeds_background</span></code>: Per-turbine background wind speeds (array, m/s)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speeds_withwakes</span></code>: Per-turbine with-wakes wind speeds (array, m/s)</p></li>
 </ul>
+<p>Metadata added at initialization: <code class="docutils literal notranslate"><span class="pre">n_turbines</span></code>, <code class="docutils literal notranslate"><span class="pre">turbine_power_rated</span></code> and <code class="docutils literal notranslate"><span class="pre">capacity_rated</span></code> (kW).</p>
+<p><code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code> is what the turbines would produce with no setpoint limit, using the same waked wind
+speeds as <code class="docutils literal notranslate"><span class="pre">power</span></code> (wake changes caused by derating are not reflected). For the filter model it is
+the power curve passed through the same filter; for the 1-DOF model it is the steady-state power
+curve; for <code class="docutils literal notranslate"><span class="pre">WindFarmSCADAPower</span></code> it equals <code class="docutils literal notranslate"><span class="pre">power</span></code>.</p>
 </section>
-<section id="windfarm-only-outputs">
-<h3>WindFarm-Only Outputs<a class="headerlink" href="#windfarm-only-outputs" title="Link to this heading">#</a></h3>
-<p>The three <code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> variants additionally provide:</p>
+<section id="windfarm-only-inputs">
+<h3>WindFarm-Only Inputs<a class="headerlink" href="#windfarm-only-inputs" title="Link to this heading">#</a></h3>
+<p>The three <code class="docutils literal notranslate"><span class="pre">WindFarm</span></code> variants read the controller setpoint:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">turbine_power_setpoints</span></code>: Current power setpoint values (array, kW)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">turbine_power_setpoints</span></code>: Per-turbine power limits (array, kW). Hercules does not modify it.</p></li>
 </ul>
 <p><strong>Note for WindFarm with no_added_wakes and WindFarmSCADAPower:</strong> In these models (no wake modeling), <code class="docutils literal notranslate"><span class="pre">wind_speeds_withwakes</span></code> equals <code class="docutils literal notranslate"><span class="pre">wind_speeds_background</span></code> and <code class="docutils literal notranslate"><span class="pre">wind_speed_mean_withwakes</span></code> equals <code class="docutils literal notranslate"><span class="pre">wind_speed_mean_background</span></code>.</p>
 </section>
@@ -663,6 +677,7 @@
 <p><strong>Scalar Channels:</strong></p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">power</span></code>: Total wind farm power output (kW)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>: Total uncurtailed wind farm power (kW)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speed_mean_background</span></code>: Farm-average background wind speed (m/s)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speed_mean_withwakes</span></code>: Farm-average with-wakes wind speed (m/s)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_direction_mean</span></code>: Farm-average wind direction (degrees)</p></li>
@@ -670,6 +685,7 @@
 <p><strong>Array Channels:</strong></p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">turbine_powers</span></code>: Power output for all turbines (creates datasets like <code class="docutils literal notranslate"><span class="pre">wind_farm.turbine_powers.000</span></code>, <code class="docutils literal notranslate"><span class="pre">wind_farm.turbine_powers.001</span></code>, etc.)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">turbine_powers_hypothetical</span></code>: Uncurtailed power for all turbines</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">turbine_power_setpoints</span></code>: Power setpoints for all turbines (WindFarm only)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speeds_background</span></code>: Background wind speeds for all turbines</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wind_speeds_withwakes</span></code>: With-wakes wind speeds for all turbines</p></li>
@@ -809,7 +825,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#common-outputs">Common Outputs</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#windfarm-only-outputs">WindFarm-Only Outputs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#windfarm-only-inputs">WindFarm-Only Inputs</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#logging-configuration">Logging Configuration</a><ul class="nav section-nav flex-column">

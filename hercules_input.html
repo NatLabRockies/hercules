@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -90,7 +90,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Grid Status Data Download" href="gridstatus_download.html" />
-    <link rel="prev" title="Linear Generator" href="linear_generator.html" />
+    <link rel="prev" title="ENPAX/ProFAST hand-off" href="analysis_enpax_profast.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="current nav bd-sidenav">
@@ -517,16 +524,15 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-process">Loading Process</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example">Example</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#external-data-configuration">External Data Configuration</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-format-preferred">New Format (Preferred)</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#old-format-deprecated">Old Format (Deprecated)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#format">Format</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#external-data-file-format">External Data File Format</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#usage-in-controllers">Usage in Controllers</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selective-logging-examples">Selective Logging Examples</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-configuration-options">Output Configuration Options</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#log-every-n">log_every_n</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-file">output_file</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-folder">output_folder</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-filename">output_filename</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-use-compression">output_use_compression</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-buffer-size">output_buffer_size</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-with-output-configuration">Example with Output Configuration</a></li>
@@ -556,10 +562,10 @@
 <p>The input file structure mirrors the <code class="docutils literal notranslate"><span class="pre">h_dict</span></code> structure documented in the <a class="reference internal" href="h_dict.html"><span class="std std-doc">h_dict page</span></a>. Key sections include:</p>
 <ul class="simple">
 <li><p><strong>Top level parameters</strong>: <code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">starttime_utc</span></code>, <code class="docutils literal notranslate"><span class="pre">endtime_utc</span></code> (see <a class="reference internal" href="timing.html"><span class="std std-doc">timing</span></a> for details)</p></li>
-<li><p><strong>Plant configuration</strong>: <code class="docutils literal notranslate"><span class="pre">interconnect_limit</span></code></p></li>
+<li><p><strong>Plant configuration</strong>: <code class="docutils literal notranslate"><span class="pre">interconnect_limit_export</span></code>, <code class="docutils literal notranslate"><span class="pre">interconnect_limit_import</span></code></p></li>
 <li><p><strong>Plant component sections</strong>: any number of user-named sections, each containing a <code class="docutils literal notranslate"><span class="pre">component_type</span></code> key that identifies the component class to use (see <a class="reference internal" href="component_types.html"><span class="std std-doc">Component Names, Types, and Categories</span></a>)</p></li>
 <li><p><strong>External data</strong>: <code class="docutils literal notranslate"><span class="pre">external_data</span></code> for external time series data (e.g., LMP prices, weather forecasts)</p></li>
-<li><p><strong>Optional settings</strong>: <code class="docutils literal notranslate"><span class="pre">verbose</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">output_file</span></code></p></li>
+<li><p><strong>Optional settings</strong>: <code class="docutils literal notranslate"><span class="pre">verbose</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">output_filename</span></code></p></li>
 </ul>
 </section>
 <section id="loading-process">
@@ -570,7 +576,7 @@
 <li><p>Validates required keys (<code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">starttime_utc</span></code>, <code class="docutils literal notranslate"><span class="pre">endtime_utc</span></code>, <code class="docutils literal notranslate"><span class="pre">plant</span></code>)</p></li>
 <li><p>Parses and validates UTC datetime strings for <code class="docutils literal notranslate"><span class="pre">starttime_utc</span></code> and <code class="docutils literal notranslate"><span class="pre">endtime_utc</span></code></p></li>
 <li><p>Computes derived values: <code class="docutils literal notranslate"><span class="pre">starttime</span></code> (always 0.0) and <code class="docutils literal notranslate"><span class="pre">endtime</span></code> (duration in seconds)</p></li>
-<li><p>Ensures <code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit</span></code> is present and numeric</p></li>
+<li><p>Ensures <code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_export</span></code> and <code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_import</span></code> are present and numeric, and the import limit is non-negative</p></li>
 <li><p>Validates component configurations and types</p></li>
 <li><p>Sets defaults for optional parameters (e.g., <code class="docutils literal notranslate"><span class="pre">verbose:</span> <span class="pre">False</span></code>)</p></li>
 </ol>
@@ -588,21 +594,22 @@
 <span class="nt">verbose</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 
 <span class="nt">plant</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">interconnect_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">  </span><span class="c1"># kW</span>
+<span class="w">  </span><span class="nt">interconnect_limit_export</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">  </span><span class="c1"># kW</span>
+<span class="w">  </span><span class="nt">interconnect_limit_import</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">  </span><span class="c1"># kW</span>
 
 <span class="nt">wind_farm</span><span class="p">:</span><span class="w">  </span><span class="c1"># User-chosen component_name; component_type determines the class</span>
 <span class="w">  </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WindFarm</span>
 <span class="w">  </span><span class="nt">wake_method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dynamic</span>
-<span class="w">  </span><span class="nt">floris_input_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/floris_input.yaml</span>
+<span class="w">  </span><span class="nt">floris_input_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/floris_input.yaml</span>
 <span class="w">  </span><span class="nt">wind_input_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/wind_input.csv</span>
-<span class="w">  </span><span class="nt">turbine_file_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/turbine_filter_model.yaml</span>
-<span class="w">  </span><span class="nt">log_file_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/log_wind_sim.log</span>
+<span class="w">  </span><span class="nt">turbine_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/turbine_filter_model.yaml</span>
+<span class="w">  </span><span class="nt">log_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">log_wind_sim.log</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_speed_mean_background</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_speed_mean_withwakes</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_direction_mean</span>
-<span class="w">  </span><span class="nt">floris_update_time_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30.0</span>
+<span class="w">  </span><span class="nt">floris_update_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30.0</span>
 
 <span class="nt">solar_farm</span><span class="p">:</span><span class="w">  </span><span class="c1"># User-chosen component_name</span>
 <span class="w">  </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SolarPySAMPVWatts</span>
@@ -615,24 +622,24 @@
 <span class="w">  </span><span class="c1"># use_resource_solar_dt: true  # optional; default true. See solar_pv.md.</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dni</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">poa</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aoi</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DNI</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">POA</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AOI</span>
 <span class="w">  </span><span class="nt">initial_conditions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2000</span><span class="w">  </span><span class="c1"># kW</span>
-<span class="w">    </span><span class="nt">dni</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
-<span class="w">    </span><span class="nt">poa</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">DNI</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+<span class="w">    </span><span class="nt">POA</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
 
 <span class="nt">battery</span><span class="p">:</span><span class="w">  </span><span class="c1"># User-chosen component_name</span>
-<span class="w">  </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">BatterySimple</span>
+<span class="w">  </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">BatteryDynamic</span>
 <span class="w">  </span><span class="nt">energy_capacity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10000</span><span class="w">  </span><span class="c1"># kWh</span>
-<span class="w">  </span><span class="nt">charge_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2500</span><span class="w">  </span><span class="c1"># kW</span>
-<span class="w">  </span><span class="nt">discharge_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2500</span><span class="w">  </span><span class="c1"># kW</span>
-<span class="w">  </span><span class="c1"># max_SOC: 1.0  # default; set &lt; 1 to model degradation</span>
-<span class="w">  </span><span class="c1"># min_SOC: 0.0  # default; set &gt; 0 to model degradation</span>
+<span class="w">  </span><span class="nt">power_charge_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2500</span><span class="w">  </span><span class="c1"># kW</span>
+<span class="w">  </span><span class="nt">power_discharge_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2500</span><span class="w">  </span><span class="c1"># kW</span>
+<span class="w">  </span><span class="c1"># SOC_max: 1.0  # default; set &lt; 1 to model degradation</span>
+<span class="w">  </span><span class="c1"># SOC_min: 0.0  # default; set &gt; 0 to model degradation</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">soc</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SOC</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power_setpoint</span>
 <span class="w">  </span><span class="nt">initial_conditions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">SOC</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
@@ -640,26 +647,26 @@
 <span class="nt">controller</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Controller configuration here</span>
 
-<span class="nt">output_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/hercules_output.h5</span>
-<span class="nt">log_every_n</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs</span>
+<span class="nt">output_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hercules_output.h5</span>
 </pre></div>
 </div>
 </section>
 <section id="external-data-configuration">
 <h2>External Data Configuration<a class="headerlink" href="#external-data-configuration" title="Link to this heading">#</a></h2>
 <p>Hercules supports loading external time series data from CSV files (e.g., electricity prices, weather forecasts, or other external signals). This data becomes available to controllers through <code class="docutils literal notranslate"><span class="pre">h_dict[&quot;external_signals&quot;]</span></code>.</p>
-<section id="new-format-preferred">
-<h3>New Format (Preferred)<a class="headerlink" href="#new-format-preferred" title="Link to this heading">#</a></h3>
+<section id="format">
+<h3>Format<a class="headerlink" href="#format" title="Link to this heading">#</a></h3>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">external_data</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">external_data_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">path/to/data.csv</span>
+<span class="w">  </span><span class="nt">external_data_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">path/to/data.csv</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lmp_rt</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LMP_RT</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_forecast</span>
 </pre></div>
 </div>
 <p><strong>Key features:</strong></p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">external_data_file</span></code>: Path to CSV file with <code class="docutils literal notranslate"><span class="pre">time_utc</span></code> column and data columns</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">external_data_filename</span></code>: Path to CSV file with <code class="docutils literal notranslate"><span class="pre">time_utc</span></code> column and data columns</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">log_channels</span></code>: Optional list of channels to log to HDF5 output</p>
 <ul>
 <li><p>If <strong>omitted</strong>: all channels are logged (default behavior)</p></li>
@@ -669,23 +676,17 @@
 </ul>
 </li>
 </ul>
-</section>
-<section id="old-format-deprecated">
-<h3>Old Format (Deprecated)<a class="headerlink" href="#old-format-deprecated" title="Link to this heading">#</a></h3>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">external_data_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">path/to/data.csv</span><span class="w">  </span><span class="c1"># Logs all channels, shows deprecation warning</span>
-</pre></div>
-</div>
-<p>The old format is still supported for backward compatibility but will show a deprecation warning. It automatically logs all external data channels to the output file.</p>
+<p>The pre-v3 top-level <code class="docutils literal notranslate"><span class="pre">external_data_file</span></code> key is no longer accepted.</p>
 </section>
 <section id="external-data-file-format">
 <h3>External Data File Format<a class="headerlink" href="#external-data-file-format" title="Link to this heading">#</a></h3>
 <p>The CSV file must contain:</p>
 <ul class="simple">
 <li><p>A <code class="docutils literal notranslate"><span class="pre">time_utc</span></code> column with UTC timestamps in ISO 8601 format. Unlike wind/solar/SCADA/playback inputs (which are treated as start-of-period period averages), external data values are treated as <strong>instantaneous</strong> samples at their timestamps and are upsampled to the simulation time grid via <code class="docutils literal notranslate"><span class="pre">&quot;instantaneous_to_instantaneous&quot;</span></code> (linear interpolation). If you need zero-order-hold (piecewise-constant) behaviour – e.g. for LMP prices – pre-process the file to include an extra row at the end of each interval carrying the previous value; see <a class="reference internal" href="timing.html#achieving-zero-order-hold-zoh-behaviour"><span class="std std-ref">Achieving zero-order-hold (ZOH) behaviour</span></a> and the <a class="reference download internal" download="" href="_downloads/5050b9fc76ba37c8dc140c80baf00d69/grid_utilities.py"><span class="xref download myst"><code class="docutils literal notranslate"><span class="pre">generate_locational_marginal_price_dataframe_from_gridstatus</span></code></span></a> helper.</p></li>
-<li><p>One or more data columns with external signals. Note that the names of the other columns are arbitrary; any column names will be carried forward and interpolated. However, the values must be floats. Additionally, some controllers and plotting utilities that work on external signals may require specific column names like <code class="docutils literal notranslate"><span class="pre">lmp_rt</span></code>, <code class="docutils literal notranslate"><span class="pre">lmp_da</span></code>, <code class="docutils literal notranslate"><span class="pre">wind_forecast</span></code>, etc.</p></li>
+<li><p>One or more data columns with external signals. Note that the names of the other columns are arbitrary; any column names will be carried forward and interpolated. However, the values must be floats. Additionally, some controllers and plotting utilities that work on external signals may require specific column names like <code class="docutils literal notranslate"><span class="pre">LMP_RT</span></code>, <code class="docutils literal notranslate"><span class="pre">LMP_DA</span></code>, <code class="docutils literal notranslate"><span class="pre">wind_forecast</span></code>, etc.</p></li>
 </ul>
 <p>Example <code class="docutils literal notranslate"><span class="pre">lmp_data.csv</span></code>:</p>
-<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>time_utc,lmp_rt,lmp_da,wind_forecast
+<div class="highlight-csv notranslate"><div class="highlight"><pre><span></span>time_utc,LMP_RT,LMP_DA,wind_forecast
 2024-06-24T16:59:08Z,25.5,20.0,12.3
 2024-06-24T17:04:08Z,26.1,20.0,12.5
 2024-06-24T17:09:08Z,27.3,20.0,12.8
@@ -700,8 +701,8 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyController</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">h_dict</span><span class="p">):</span>
         <span class="c1"># Access external signals (all channels available)</span>
-        <span class="n">lmp_rt</span> <span class="o">=</span> <span class="n">h_dict</span><span class="p">[</span><span class="s2">"external_signals"</span><span class="p">][</span><span class="s2">"lmp_rt"</span><span class="p">]</span>
-        <span class="n">lmp_da</span> <span class="o">=</span> <span class="n">h_dict</span><span class="p">[</span><span class="s2">"external_signals"</span><span class="p">][</span><span class="s2">"lmp_da"</span><span class="p">]</span>
+        <span class="n">lmp_rt</span> <span class="o">=</span> <span class="n">h_dict</span><span class="p">[</span><span class="s2">"external_signals"</span><span class="p">][</span><span class="s2">"LMP_RT"</span><span class="p">]</span>
+        <span class="n">lmp_da</span> <span class="o">=</span> <span class="n">h_dict</span><span class="p">[</span><span class="s2">"external_signals"</span><span class="p">][</span><span class="s2">"LMP_DA"</span><span class="p">]</span>
         <span class="n">wind_forecast</span> <span class="o">=</span> <span class="n">h_dict</span><span class="p">[</span><span class="s2">"external_signals"</span><span class="p">][</span><span class="s2">"wind_forecast"</span><span class="p">]</span>
 
         <span class="c1"># Use signals for control logic</span>
@@ -715,28 +716,28 @@
         <span class="k">return</span> <span class="n">h_dict</span>
 </pre></div>
 </div>
-<p>Even if <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> only specifies <code class="docutils literal notranslate"><span class="pre">[&quot;lmp_rt&quot;]</span></code>, the controller can still access all channels. The <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> setting only controls what gets written to the HDF5 output file.</p>
+<p>Even if <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> only specifies <code class="docutils literal notranslate"><span class="pre">[&quot;LMP_RT&quot;]</span></code>, the controller can still access all channels. The <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> setting only controls what gets written to the HDF5 output file.</p>
 </section>
 <section id="selective-logging-examples">
 <h3>Selective Logging Examples<a class="headerlink" href="#selective-logging-examples" title="Link to this heading">#</a></h3>
 <p><strong>Example 1: Log all channels (default)</strong></p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">external_data</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">external_data_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
+<span class="w">  </span><span class="nt">external_data_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
 <span class="w">  </span><span class="c1"># log_channels not specified → logs all channels</span>
 </pre></div>
 </div>
 <p><strong>Example 2: Log specific channels</strong></p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">external_data</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">external_data_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
+<span class="w">  </span><span class="nt">external_data_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lmp_rt</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LMP_RT</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_forecast</span>
-<span class="w">  </span><span class="c1"># Only logs lmp_rt and wind_forecast (but all channels available to controller)</span>
+<span class="w">  </span><span class="c1"># Only logs LMP_RT and wind_forecast (but all channels available to controller)</span>
 </pre></div>
 </div>
 <p><strong>Example 3: Log no channels</strong></p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">external_data</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">external_data_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
+<span class="w">  </span><span class="nt">external_data_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data.csv</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span><span class="w">  </span><span class="c1"># Empty list → logs nothing (but all channels available to controller)</span>
 </pre></div>
 </div>
@@ -745,19 +746,15 @@
 </section>
 <section id="output-configuration-options">
 <h2>Output Configuration Options<a class="headerlink" href="#output-configuration-options" title="Link to this heading">#</a></h2>
-<p>Hercules supports several output configuration options to optimize file size and write performance:</p>
-<section id="log-every-n">
-<h3>log_every_n<a class="headerlink" href="#log-every-n" title="Link to this heading">#</a></h3>
-<p>Controls how often simulation data is logged to the output file:</p>
-<ul class="simple">
-<li><p>Default: 1 (log every simulation step)</p></li>
-<li><p>Example: <code class="docutils literal notranslate"><span class="pre">log_every_n:</span> <span class="pre">60</span></code> logs data every 60 simulation steps</p></li>
-<li><p>This reduces output file size and improves performance for long simulations</p></li>
-</ul>
+<p>Hercules supports several output configuration options to optimize file size and write performance.</p>
+<p>Every simulation step is logged to the output file; the logging time step always equals the simulation time step <code class="docutils literal notranslate"><span class="pre">dt</span></code>. To reduce output size limit <code class="docutils literal notranslate"><span class="pre">log_channels</span></code>, or downsample during post-processing.</p>
+<section id="output-folder">
+<h3>output_folder<a class="headerlink" href="#output-folder" title="Link to this heading">#</a></h3>
+<p>Specifies where the Hercules output files should be written. This is an optional input. If it is not specified, then the output file will be written in a folder called <code class="docutils literal notranslate"><span class="pre">outputs</span></code> in the run directory.</p>
 </section>
-<section id="output-file">
-<h3>output_file<a class="headerlink" href="#output-file" title="Link to this heading">#</a></h3>
-<p>Specifies the output file path. Hercules automatically ensures the file has a <code class="docutils literal notranslate"><span class="pre">.h5</span></code> extension for HDF5 format.</p>
+<section id="output-filename">
+<h3>output_filename<a class="headerlink" href="#output-filename" title="Link to this heading">#</a></h3>
+<p>Specifies the output file name. Hercules automatically ensures the file has a <code class="docutils literal notranslate"><span class="pre">.h5</span></code> extension for HDF5 format. This is an optional input. Note that this input only specifies the output file name. If you include a folder in this input, Hercules will ignore all previous entries except the last file name, and will write the output to the output folder location.</p>
 </section>
 <section id="output-use-compression">
 <h3>output_use_compression<a class="headerlink" href="#output-use-compression" title="Link to this heading">#</a></h3>
@@ -774,27 +771,26 @@
 <span class="nt">starttime_utc</span><span class="p">:</span><span class="w"> </span><span class="s">"2020-06-15T12:00:00Z"</span>
 <span class="nt">endtime_utc</span><span class="p">:</span><span class="w"> </span><span class="s">"2020-06-15T13:00:00Z"</span><span class="w">  </span><span class="c1"># 1 hour simulation</span>
 
-<span class="c1"># Log every 60 seconds (1 minute) to reduce file size</span>
-<span class="nt">log_every_n</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
-<span class="nt">output_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/my_simulation.h5</span>
+<span class="nt">output_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_simulation.h5</span>
 <span class="nt">output_use_compression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">output_buffer_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10000</span>
 
 <span class="nt">plant</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">interconnect_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000</span>
+<span class="w">  </span><span class="nt">interconnect_limit_export</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000</span>
+<span class="w">  </span><span class="nt">interconnect_limit_import</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 
 <span class="nt">wind_farm</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WindFarm</span>
 <span class="w">  </span><span class="nt">wake_method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dynamic</span>
-<span class="w">  </span><span class="nt">floris_input_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/floris_input.yaml</span>
+<span class="w">  </span><span class="nt">floris_input_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/floris_input.yaml</span>
 <span class="w">  </span><span class="nt">wind_input_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/wind_input.csv</span>
-<span class="w">  </span><span class="nt">turbine_file_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/turbine_filter_model.yaml</span>
+<span class="w">  </span><span class="nt">turbine_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/turbine_filter_model.yaml</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_speed_mean_background</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_speed_mean_withwakes</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">wind_direction_mean</span>
-<span class="w">  </span><span class="nt">floris_update_time_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30.0</span>
+<span class="w">  </span><span class="nt">floris_update_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30.0</span>
 
 <span class="nt">controller</span><span class="p">:</span>
 </pre></div>
@@ -816,7 +812,6 @@
 <li><p>Valid component types and configurations</p></li>
 <li><p>Numeric validation for timing and power parameters</p></li>
 <li><p>File existence checks for referenced input files</p></li>
-<li><p>Output configuration validation (<code class="docutils literal notranslate"><span class="pre">log_every_n</span></code> must be a positive integer)</p></li>
 <li><p>Component-specific validation (e.g., <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> must be a list of valid channel names)</p></li>
 </ul>
 <p>Invalid configurations will raise descriptive <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> exceptions to help with debugging.</p>
@@ -854,12 +849,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="linear_generator.html"
+       href="analysis_enpax_profast.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Linear Generator</p>
+        <p class="prev-next-title">ENPAX/ProFAST hand-off</p>
       </div>
     </a>
     <a class="right-next"
@@ -894,16 +889,15 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-process">Loading Process</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example">Example</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#external-data-configuration">External Data Configuration</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-format-preferred">New Format (Preferred)</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#old-format-deprecated">Old Format (Deprecated)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#format">Format</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#external-data-file-format">External Data File Format</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#usage-in-controllers">Usage in Controllers</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selective-logging-examples">Selective Logging Examples</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-configuration-options">Output Configuration Options</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#log-every-n">log_every_n</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-file">output_file</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-folder">output_folder</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-filename">output_filename</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-use-compression">output_use_compression</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-buffer-size">output_buffer_size</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-with-output-configuration">Example with Output Configuration</a></li>

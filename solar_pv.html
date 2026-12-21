@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -607,27 +614,28 @@ corresponding to successive stages along the plant’s electrical path:</p>
 <a class="reference internal image-reference" href="_images/solar_power_flow.svg"><img alt="Solar power flow from arrays through inverters to the controller" class="align-center" src="_images/solar_power_flow.svg" style="width: 700px;" />
 </a>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">dc_power_available</span></code></strong> (kW): the full <strong>DC potential</strong> of the arrays, before
-the inverters. This is the modeled DC output (e.g. PVWatts <code class="docutils literal notranslate"><span class="pre">Outputs.dc</span></code>,
-W → kW) and reflects irradiance, temperature, and DC-side losses, but not
-inverter behavior or control.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code></strong> (kW): the <strong>post-inverter AC potential</strong> of the
-plant. It includes inverter inefficiency and AC clipping at the inverter
-nameplate (per PVWatts <code class="docutils literal notranslate"><span class="pre">Outputs.ac</span></code>, W → kW), but does not include any
-Hercules control-based curtailment.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DC_power_hypothetical</span></code></strong> (kW): the hypothetical (uncurtailed) <strong>DC power</strong> of the
+arrays, before the inverters. This is the modeled DC output (e.g. PVWatts
+<code class="docutils literal notranslate"><span class="pre">Outputs.dc</span></code>, W → kW) and reflects irradiance, temperature, and DC-side
+losses, but not inverter behavior or control.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code></strong> (kW): the hypothetical (uncurtailed) <strong>post-inverter AC
+power</strong> of the plant. It includes inverter inefficiency and AC clipping at the
+inverter nameplate (per PVWatts <code class="docutils literal notranslate"><span class="pre">Outputs.ac</span></code>, W → kW), but does not include
+any Hercules control-based curtailment.</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">power</span></code></strong> (kW): the <strong>delivered AC</strong> power after the Hercules controller.
-When the controller imposes an AC setpoint below <code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code>,
+When the controller imposes an AC setpoint below <code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>,
 <code class="docutils literal notranslate"><span class="pre">power</span></code> reflects the curtailed value; otherwise <code class="docutils literal notranslate"><span class="pre">power</span></code> equals
-<code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>.</p></li>
 </ul>
+<p>Actual (curtailed) DC power is not yet modeled. See <a class="reference internal" href="nomenclature.html"><span class="std std-doc">Nomenclature</span></a>.</p>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
 <p>At each time step, <code class="docutils literal notranslate"><span class="pre">h_dict[component_name]</span></code> is updated with <code class="docutils literal notranslate"><span class="pre">power</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code>, and <code class="docutils literal notranslate"><span class="pre">dc_power_available</span></code> (all in kW), as well as the
-weather/geometry diagnostics (<code class="docutils literal notranslate"><span class="pre">dni</span></code>, <code class="docutils literal notranslate"><span class="pre">poa</span></code>, <code class="docutils literal notranslate"><span class="pre">aoi</span></code>). All three power quantities
+<code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>, and <code class="docutils literal notranslate"><span class="pre">DC_power_hypothetical</span></code> (all in kW), as well as the
+weather/geometry diagnostics (<code class="docutils literal notranslate"><span class="pre">DNI</span></code>, <code class="docutils literal notranslate"><span class="pre">POA</span></code>, <code class="docutils literal notranslate"><span class="pre">AOI</span></code>). All three power quantities
 can be selected for HDF5 logging via <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> (see below), though the <code class="docutils literal notranslate"><span class="pre">power</span></code> variable is always logged by default.</p>
-<p>The YAML <strong><code class="docutils literal notranslate"><span class="pre">system_capacity</span></code></strong> is the <strong>DC</strong> array capacity at STC (kW), as in PVWatts. Inverter sizing and AC clipping follow PVWatts <code class="docutils literal notranslate"><span class="pre">SystemDesign</span></code> (including <code class="docutils literal notranslate"><span class="pre">dc_ac_ratio</span></code>); defaults can be changed under <code class="docutils literal notranslate"><span class="pre">pysam_options</span></code> (see below).</p>
+<p>The YAML <strong><code class="docutils literal notranslate"><span class="pre">system_capacity</span></code></strong> is the <strong>DC</strong> array capacity at STC (kW), as in PVWatts. Inverter sizing and AC clipping follow PVWatts <code class="docutils literal notranslate"><span class="pre">SystemDesign</span></code> (including <code class="docutils literal notranslate"><span class="pre">dc_ac_ratio</span></code>); defaults can be changed under <code class="docutils literal notranslate"><span class="pre">pysam_options</span></code> (see below). Hercules reports <code class="docutils literal notranslate"><span class="pre">DC_capacity_rated</span></code> (= <code class="docutils literal notranslate"><span class="pre">system_capacity</span></code>) and the AC rating <code class="docutils literal notranslate"><span class="pre">capacity_rated</span></code> (= <code class="docutils literal notranslate"><span class="pre">system_capacity</span> <span class="pre">/</span> <span class="pre">dc_ac_ratio</span></code>) in <code class="docutils literal notranslate"><span class="pre">h_dict</span></code>.</p>
 <p>The PVWatts model is configured with the following default parameters for utility-scale installations:</p>
 <ul class="simple">
 <li><p><strong>Module type</strong>: Standard crystalline silicon (module_type = 0)</p></li>
@@ -658,11 +666,11 @@ can be selected for HDF5 logging via <code class="docutils literal notranslate">
 <p><strong>Available Channels:</strong></p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">power</span></code>: delivered AC plant power in kW after control (always logged; same quantity as in <code class="docutils literal notranslate"><span class="pre">h_dict</span></code> after the step)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code>: post-inverter AC potential in kW, before control curtailment (add to the list to include in the HDF5 output)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dc_power_available</span></code>: pre-inverter DC potential of the arrays in kW (add to the list to include in the HDF5 output)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">poa</span></code>: Plane-of-array irradiance in W/m²</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dni</span></code>: Direct normal irradiance in W/m²</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">aoi</span></code>: Angle of incidence in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>: uncurtailed post-inverter AC power in kW, before control curtailment (add to the list to include in the HDF5 output)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DC_power_hypothetical</span></code>: uncurtailed pre-inverter DC power of the arrays in kW (add to the list to include in the HDF5 output)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">POA</span></code>: Plane-of-array irradiance in W/m²</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DNI</span></code>: Direct normal irradiance in W/m²</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AOI</span></code>: Angle of incidence in degrees</p></li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">solar_farm</span><span class="p">:</span>
@@ -670,9 +678,9 @@ can be selected for HDF5 logging via <code class="docutils literal notranslate">
 <span class="w">  </span><span class="nt">solar_input_filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs/solar_input.csv</span>
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dni</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">poa</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aoi</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DNI</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">POA</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AOI</span>
 <span class="w">  </span><span class="c1"># ... other parameters</span>
 </pre></div>
 </div>

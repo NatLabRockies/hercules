@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="../_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -258,6 +258,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -279,6 +280,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -562,43 +569,43 @@
 <td><p>Initial</p></td>
 <td><p>250 kW</p></td>
 <td><p>ON (6)</p></td>
-<td><p>Generator starts on at rated capacity; <code class="docutils literal notranslate"><span class="pre">time_in_state</span></code> pre-set to <code class="docutils literal notranslate"><span class="pre">min_up_time</span></code></p></td>
+<td><p>Generator starts on at rated capacity; <code class="docutils literal notranslate"><span class="pre">time_in_state</span></code> pre-set to <code class="docutils literal notranslate"><span class="pre">up_time_min</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>10</p></td>
 <td><p>Command</p></td>
 <td><p>→ 0</p></td>
 <td><p>→ STOPPING (7)</p></td>
-<td><p>Shutdown command; <code class="docutils literal notranslate"><span class="pre">min_up_time</span></code> pre-satisfied, stopping begins immediately</p></td>
+<td><p>Shutdown command; <code class="docutils literal notranslate"><span class="pre">up_time_min</span></code> pre-satisfied, stopping begins immediately</p></td>
 </tr>
 <tr class="row-even"><td><p>~10</p></td>
 <td><p>State</p></td>
 <td><p>0</p></td>
 <td><p>→ OFF_HOT (4)</p></td>
-<td><p>Power reaches 0 within one time step (ramp rate of 120%/min exceeds rated capacity), <code class="docutils literal notranslate"><span class="pre">min_down_time</span></code> begins counting</p></td>
+<td><p>Power reaches 0 within one time step (ramp rate of 120%/min exceeds rated capacity), <code class="docutils literal notranslate"><span class="pre">down_time_min</span></code> begins counting</p></td>
 </tr>
 <tr class="row-odd"><td><p>~15</p></td>
 <td><p>State</p></td>
 <td><p>0</p></td>
 <td><p>OFF_HOT (4)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">min_down_time</span></code> (5 min) satisfied</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">down_time_min</span></code> (5 min) satisfied</p></td>
 </tr>
 <tr class="row-even"><td><p>20</p></td>
 <td><p>Command</p></td>
 <td><p>→ 250 kW</p></td>
 <td><p>→ HOT_STARTING (5)</p></td>
-<td><p>ON command issued; <code class="docutils literal notranslate"><span class="pre">min_down_time</span></code> already satisfied, hot start begins immediately</p></td>
+<td><p>ON command issued; <code class="docutils literal notranslate"><span class="pre">down_time_min</span></code> already satisfied, hot start begins immediately</p></td>
 </tr>
 <tr class="row-odd"><td><p>~21–22</p></td>
 <td><p>State</p></td>
 <td><p>—</p></td>
 <td><p>HOT_STARTING (5)</p></td>
-<td><p>Hot start in progress; <code class="docutils literal notranslate"><span class="pre">hot_startup_time</span></code> is 90 s, which spans 2 time steps at dt=60 s</p></td>
+<td><p>Hot start in progress; <code class="docutils literal notranslate"><span class="pre">startup_time_hot</span></code> is 90 s, which spans 2 time steps at dt=60 s</p></td>
 </tr>
 <tr class="row-even"><td><p>~22</p></td>
 <td><p>State</p></td>
 <td><p>250 kW</p></td>
 <td><p>→ ON (6)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">hot_startup_time</span></code> complete; power ramps to 250 kW within one time step</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">startup_time_hot</span></code> complete; power ramps to 250 kW within one time step</p></td>
 </tr>
 <tr class="row-odd"><td><p>90</p></td>
 <td><p>Command</p></td>
@@ -616,7 +623,7 @@
 <td><p>Command</p></td>
 <td><p>→ 0</p></td>
 <td><p>→ STOPPING (7)</p></td>
-<td><p>Shutdown command; <code class="docutils literal notranslate"><span class="pre">min_up_time</span></code> satisfied (~153 min on), stopping begins</p></td>
+<td><p>Shutdown command; <code class="docutils literal notranslate"><span class="pre">up_time_min</span></code> satisfied (~153 min on), stopping begins</p></td>
 </tr>
 <tr class="row-even"><td><p>~180</p></td>
 <td><p>State</p></td>
@@ -628,13 +635,13 @@
 <td><p>State</p></td>
 <td><p>0</p></td>
 <td><p>→ OFF_WARM (2)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">hot_to_warm_time</span></code> (45 min) elapsed since shutdown; unit transitions from hot to warm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooldown_time_warm</span></code> (45 min) elapsed since shutdown; unit transitions from hot to warm</p></td>
 </tr>
 <tr class="row-even"><td><p>~360</p></td>
 <td><p>State</p></td>
 <td><p>0</p></td>
 <td><p>→ OFF_COLD (0)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">hot_to_cold_time</span></code> (3 hours) elapsed since shutdown; unit transitions from warm to cold</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cooldown_time_cold</span></code> (3 hours) elapsed since shutdown; unit transitions from warm to cold</p></td>
 </tr>
 <tr class="row-odd"><td><p>420</p></td>
 <td><p>End</p></td>
@@ -650,11 +657,11 @@
 <h3>Key Behaviors Demonstrated<a class="headerlink" href="#key-behaviors-demonstrated" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>Fast ramp</strong>: Load changes while ON complete within a single 1-minute time step — the ramp rate (120%/min) exceeds rated capacity, so any setpoint change is met immediately</p></li>
-<li><p><strong>Hot startup duration</strong>: <code class="docutils literal notranslate"><span class="pre">hot_startup_time</span></code> is 90 s, which spans 2 timesteps at dt=60 s; power is not available until the startup sequence completes</p></li>
+<li><p><strong>Hot startup duration</strong>: <code class="docutils literal notranslate"><span class="pre">startup_time_hot</span></code> is 90 s, which spans 2 timesteps at dt=60 s; power is not available until the startup sequence completes</p></li>
 <li><p><strong>No minimum stable load</strong>: The generator operates at 20% (50 kW) without clamping or shutdown, unlike a gas turbine which typically has a 30–40% minimum</p></li>
 <li><p><strong>Flat efficiency</strong>: Efficiency remains 41.44% at 100%, 50%, and 20% load — fuel consumption scales linearly with power output</p></li>
-<li><p><strong>Minimum down time</strong>: After shutdown at t=10 min, <code class="docutils literal notranslate"><span class="pre">min_down_time</span></code> (5 min) is satisfied by t=15 min, so the ON command at t=20 min starts the hot start sequence immediately</p></li>
-<li><p><strong>Cooldown state transitions</strong>: After the final shutdown at t=180 min, the unit progresses through OFF_HOT → OFF_WARM (at t≈225 min, after <code class="docutils literal notranslate"><span class="pre">hot_to_warm_time</span></code> of 45 min) → OFF_COLD (at t≈360 min, after <code class="docutils literal notranslate"><span class="pre">hot_to_cold_time</span></code> of 3 hours)</p></li>
+<li><p><strong>Minimum down time</strong>: After shutdown at t=10 min, <code class="docutils literal notranslate"><span class="pre">down_time_min</span></code> (5 min) is satisfied by t=15 min, so the ON command at t=20 min starts the hot start sequence immediately</p></li>
+<li><p><strong>Cooldown state transitions</strong>: After the final shutdown at t=180 min, the unit progresses through OFF_HOT → OFF_WARM (at t≈225 min, after <code class="docutils literal notranslate"><span class="pre">cooldown_time_warm</span></code> of 45 min) → OFF_COLD (at t≈360 min, after <code class="docutils literal notranslate"><span class="pre">cooldown_time_cold</span></code> of 3 hours)</p></li>
 </ul>
 </section>
 </section>

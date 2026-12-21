@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -516,6 +523,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#required-parameters">Required Parameters</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control">Control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#available-channels">Available Channels</a></li>
 </ul>
@@ -543,12 +551,8 @@
 <p>The parameters listed below are required unless otherwise specified as <em>Optional</em>.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">general</span></code>: General simulation parameters.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">initial_conditions</span></code>: Initial conditions for the simulation including:</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">power_available_kw</span></code>: Initial power available to the electrolyzer [kW]</p></li>
-</ul>
-</li>
-<li><p><code class="docutils literal notranslate"><span class="pre">electrolyzer</span></code>: Electrolyzer plant specific parameters including:</p>
+<li><p><code class="docutils literal notranslate"><span class="pre">power_setpoint</span></code> (from the controller): <em>Optional</em>. If given, the electrolyzer uses at most <code class="docutils literal notranslate"><span class="pre">plant.locally_generated_power</span> <span class="pre">+</span> <span class="pre">plant.interconnect_limit_import</span></code>; if absent, it uses all of <code class="docutils literal notranslate"><span class="pre">plant.locally_generated_power</span></code> and no grid power.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">electrolyzer</span></code>: Electrolyzer plant specific parameters (passed to the electrolyzer package, which keeps its own naming) including:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">initialize</span></code>: boolean. Whether to initialize the electrolyzer.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">initial_power_kW</span></code>: Initial power input to the electrolyzer [kW].</p></li>
@@ -655,6 +659,13 @@
 </ul>
 </section>
 </section>
+<section id="control">
+<h2>Control<a class="headerlink" href="#control" title="Link to this heading">#</a></h2>
+<p>The controller may set <code class="docutils literal notranslate"><span class="pre">power_setpoint</span></code> (kW), which is <strong>negative</strong> for consumption, following the
+<a class="reference internal" href="nomenclature.html#sign-convention"><span class="std std-ref">sign convention</span></a>. If it is not set, the electrolyzer uses all
+locally generated power. Inside the component consumption is positive; <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> negates the
+setpoint and the <code class="docutils literal notranslate"><span class="pre">power</span></code> and <code class="docutils literal notranslate"><span class="pre">power_allocated</span></code> outputs.</p>
+</section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
 <p id="elec-logging-configuration"><strong>Logging Configuration</strong></p>
@@ -663,11 +674,11 @@
 <h3>Available Channels<a class="headerlink" href="#available-channels" title="Link to this heading">#</a></h3>
 <p><strong>Scalar Channels:</strong></p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">H2_output</span></code>: Total hydrogen produced during the last timestep</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">H2_mfr</span></code>: Mass flow rate of the hydrogen production in kg/s</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">power</span></code>: Power that the electrolyzer plant used to create hydrogen (kW). This follows the convention that power consumed is negative power.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Power_input_kw</span></code>: Power allocated to the electrolyzer plant to use (kW)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">stacks_on</span></code>: Total number of stacks producing hydrogen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H2_output</span></code>: Total hydrogen produced during the last timestep (kg)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H2_MFR</span></code>: Mass flow rate of the hydrogen production in kg/s</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power</span></code>: Power the electrolyzer plant used to create hydrogen (kW), negative for consumption.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">power_allocated</span></code>: Power allocated to the electrolyzer plant before stack curtailment (kW), negative.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stack_count_on</span></code>: Total number of stacks producing hydrogen</p></li>
 </ul>
 <p><strong>Array Channels:</strong></p>
 <ul class="simple">
@@ -679,9 +690,7 @@
 <span class="w">  </span><span class="nt">log_channels</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">H2_output</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">H2_mfr</span>
-<span class="w">  </span><span class="nt">initial_conditions</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">power_available_kw</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3000</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">H2_MFR</span>
 <span class="w">  </span><span class="nt">electrolyzer</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># ... other parameters</span>
 </pre></div>
@@ -767,6 +776,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#required-parameters">Required Parameters</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#control">Control</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#available-channels">Available Channels</a></li>
 </ul>

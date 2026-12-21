@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -625,13 +632,16 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">component_category</span></code></p></td>
 <td><p>Must be <code class="docutils literal notranslate"><span class="pre">&quot;generator&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;storage&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;load&quot;</span></code>. Generators contribute to <code class="docutils literal notranslate"><span class="pre">locally_generated_power</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">super().__init__()</span></code></p></td>
+<tr class="row-odd"><td><p>Naming</p></td>
+<td><p>All inputs and outputs must follow <a class="reference internal" href="nomenclature.html"><span class="std std-doc">Nomenclature</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">super().__init__()</span></code></p></td>
 <td><p>Sets <code class="docutils literal notranslate"><span class="pre">self.component_name</span></code>, <code class="docutils literal notranslate"><span class="pre">self.component_type</span></code>, <code class="docutils literal notranslate"><span class="pre">self.dt</span></code>, <code class="docutils literal notranslate"><span class="pre">self.starttime</span></code>, and configures logging.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">power</span></code> output</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">power</span></code> output</p></td>
 <td><p>All components must write a <code class="docutils literal notranslate"><span class="pre">power</span></code> value to <code class="docutils literal notranslate"><span class="pre">h_dict[self.component_name][&quot;power&quot;]</span></code> in the <code class="docutils literal notranslate"><span class="pre">step</span></code> method.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Return <code class="docutils literal notranslate"><span class="pre">h_dict</span></code></p></td>
+<tr class="row-even"><td><p>Return <code class="docutils literal notranslate"><span class="pre">h_dict</span></code></p></td>
 <td><p>Both <code class="docutils literal notranslate"><span class="pre">get_initial_conditions_and_meta_data</span></code> and <code class="docutils literal notranslate"><span class="pre">step</span></code> must return the modified <code class="docutils literal notranslate"><span class="pre">h_dict</span></code>.</p></td>
 </tr>
 </tbody>
@@ -641,11 +651,11 @@
 <section id="component-categories">
 <h3>Component Categories<a class="headerlink" href="#component-categories" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">generator</span></code></strong>: Produces power (wind, solar, gas turbine). Power is summed into <code class="docutils literal notranslate"><span class="pre">locally_generated_power</span></code>.  Generator power should be positive signed to represent production.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">storage</span></code></strong>: Stores and releases power (batteries). Sign convention is automatically handled by <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> in the following way.  It is assumed at the component model level, battery dischage is negatively signed.  At the plant level <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> inverts the sign of the setpoint going into the battery component model, and inverts the power output coming out of the battery component model.  This way at the plant level, positive power represents discharge/production, consistent with the generator category.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">load</span></code></strong>: Consumes power (electrolyzers).  Power of loads should be negative signed to represent consumption.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">generator</span></code></strong>: Produces power (wind, solar, gas turbine). Power is summed into <code class="docutils literal notranslate"><span class="pre">locally_generated_power</span></code>. Generator power is positive.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">storage</span></code></strong>: Stores and releases power (batteries). Inside the component, charging is positive. List the outputs that carry this sign in the <code class="docutils literal notranslate"><span class="pre">consumer_sign_outputs</span></code> class attribute; <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> passes the component a negated <code class="docutils literal notranslate"><span class="pre">power_setpoint</span></code> and negates those outputs, so that outside the component discharge is positive (see <a class="reference internal" href="nomenclature.html#sign-convention"><span class="std std-ref">Nomenclature</span></a>).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">load</span></code></strong>: Consumes power (electrolyzers). Same as storage: consumption is positive inside the component and negative outside.</p></li>
 </ul>
-<p>While only generator power is included in <code class="docutils literal notranslate"><span class="pre">locally_generated_power</span></code>, all categories’ power are combined into the total plant power in the <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> class.</p>
+<p>While only generator power is included in <code class="docutils literal notranslate"><span class="pre">locally_generated_power</span></code>, all categories’ power are summed into <code class="docutils literal notranslate"><span class="pre">plant.power_export</span></code> in the <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> class.</p>
 </section>
 </section>
 <section id="step-2-register-the-component">

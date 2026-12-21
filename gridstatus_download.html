@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="current nav bd-sidenav">
@@ -628,7 +635,7 @@
 <p>The <code class="docutils literal notranslate"><span class="pre">generate_locational_marginal_price_dataframe_from_griddstatus()</span></code> function combines the real-time and day-ahead LMP data into a format optimized for Hycon:</p>
 <ul class="simple">
 <li><p>Merges real-time and day-ahead data at the base interval of the real-time data</p></li>
-<li><p>Creates hourly day-ahead LMP columns (<code class="docutils literal notranslate"><span class="pre">lmp_da_00</span></code> through <code class="docutils literal notranslate"><span class="pre">lmp_da_23</span></code>) for each hour of the day</p></li>
+<li><p>Creates hourly day-ahead LMP columns (<code class="docutils literal notranslate"><span class="pre">LMP_DA_00</span></code> through <code class="docutils literal notranslate"><span class="pre">LMP_DA_23</span></code>) for each hour of the day</p></li>
 <li><p>Forward-fills any missing values</p></li>
 <li><p>Generates “end” rows for each time interval for Hercules interpolation</p></li>
 </ul>
@@ -639,8 +646,8 @@
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">time_utc</span></code>: UTC timestamp</p></li>
 <li><p>``: Real-time LMP at the base time interval</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">lmp_da</span></code>: Day-ahead LMP (forward-filled to the base interval)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">lmp_da_00</span></code> through <code class="docutils literal notranslate"><span class="pre">lmp_da_23</span></code>: Day-ahead LMP for each hour of the day</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LMP_DA</span></code>: Day-ahead LMP (forward-filled to the base interval)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LMP_DA_00</span></code> through <code class="docutils literal notranslate"><span class="pre">LMP_DA_23</span></code>: Day-ahead LMP for each hour of the day</p></li>
 </ul>
 <p>This format is optimized for use with Hycon in Hercules simulations.</p>
 </section>

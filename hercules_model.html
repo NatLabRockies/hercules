@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -550,6 +557,7 @@
 <span class="c1"># Initialize the Hercules model</span>
 <span class="n">hmodel</span> <span class="o">=</span> <span class="n">HerculesModel</span><span class="p">(</span><span class="s2">"hercules_input.yaml"</span><span class="p">)</span>
 
+
 <span class="c1"># Define your controller class</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MyController</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">h_dict</span><span class="p">):</span>
@@ -559,6 +567,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">h_dict</span><span class="p">):</span>
         <span class="c1"># Implement control logic</span>
         <span class="k">return</span> <span class="n">h_dict</span>
+
 
 <span class="c1"># Assign the controller to the model</span>
 <span class="n">hmodel</span><span class="o">.</span><span class="n">assign_controller</span><span class="p">(</span><span class="n">MyController</span><span class="p">(</span><span class="n">hmodel</span><span class="o">.</span><span class="n">h_dict</span><span class="p">))</span>
@@ -595,25 +604,14 @@
 <h2>Configuration Options<a class="headerlink" href="#configuration-options" title="Link to this heading">#</a></h2>
 <section id="logging-configuration">
 <h3>Logging Configuration<a class="headerlink" href="#logging-configuration" title="Link to this heading">#</a></h3>
-<p>The HerculesModel supports configurable logging frequency through the <code class="docutils literal notranslate"><span class="pre">log_every_n</span></code> parameter:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">log_every_n</span></code></strong> (int, optional): Controls how often simulation data is logged to the output file.</p>
-<ul>
-<li><p>Default: 1 (log every simulation step)</p></li>
-<li><p>Example: <code class="docutils literal notranslate"><span class="pre">log_every_n:</span> <span class="pre">5</span></code> logs data every 5 simulation steps</p></li>
-<li><p>This reduces output file size and improves performance for long simulations</p></li>
-</ul>
-</li>
-</ul>
+<p>HerculesModel logs every simulation step to the output file. This is a fixed assumption: the logging time step always equals the simulation time step <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p>
 </section>
 <section id="output-file-generation">
 <h3>Output File Generation<a class="headerlink" href="#output-file-generation" title="Link to this heading">#</a></h3>
 <p>The HerculesModel generates HDF5 output files containing comprehensive simulation data for analysis and visualization.</p>
 <p>The output file includes metadata with:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">dt_sim</span></code>: Simulation time step (seconds)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dt_log</span></code>: Logging time step (seconds) = <code class="docutils literal notranslate"><span class="pre">dt_sim</span> <span class="pre">*</span> <span class="pre">log_every_n</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">log_every_n</span></code>: Logging stride value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dt_sim</span></code>: Simulation time step (seconds), which is also the output time step</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">start_clock_time</span></code> and <code class="docutils literal notranslate"><span class="pre">end_clock_time</span></code>: Wall clock timing information</p></li>
 </ul>
 <p>For detailed information about the output file format and reading utilities, see the <a class="reference internal" href="output_files.html"><span class="std std-doc">Output Files</span></a> documentation.</p>

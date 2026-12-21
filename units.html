@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -89,7 +89,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Timing" href="timing.html" />
+    <link rel="next" title="Nomenclature" href="nomenclature.html" />
     <link rel="prev" title="Key Concepts" href="key_concepts.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -518,6 +525,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-and-analysis">Output and Analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numeric-precision">Numeric Precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-note">Historical Note</a></li>
 </ul>
             </nav>
@@ -532,7 +540,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="units-convention-in-hercules">
 <h1>Units Convention in Hercules<a class="headerlink" href="#units-convention-in-hercules" title="Link to this heading">#</a></h1>
-<p>Hercules follows a consistent units convention throughout the codebase to ensure clarity and prevent unit conversion errors.</p>
+<p>Hercules follows a consistent units convention throughout the codebase to ensure clarity and prevent unit conversion errors. Names of quantities in default units carry no unit suffix; any other unit must appear in the name (e.g. <code class="docutils literal notranslate"><span class="pre">_MW</span></code>, <code class="docutils literal notranslate"><span class="pre">_kJ</span></code>, <code class="docutils literal notranslate"><span class="pre">_rpm</span></code>). See <a class="reference internal" href="nomenclature.html"><span class="std std-doc">Nomenclature</span></a>.</p>
 <section id="power-units">
 <h2>Power Units<a class="headerlink" href="#power-units" title="Link to this heading">#</a></h2>
 <p><strong>All power values in Hercules are specified in kilowatts (kW).</strong></p>
@@ -559,7 +567,8 @@
 <h3>Internal Energy Calculations<a class="headerlink" href="#internal-energy-calculations" title="Link to this heading">#</a></h3>
 <p>While the external interface uses kWh, some components use different units internally for computational efficiency:</p>
 <ul class="simple">
-<li><p><strong>BatterySimple</strong>: Uses kilojoules (kJ) for internal energy state calculations and converts to/from kWh at the interface boundaries using utility functions <code class="docutils literal notranslate"><span class="pre">kWh2kJ()</span></code> and <code class="docutils literal notranslate"><span class="pre">kJ2kWh()</span></code></p></li>
+<li><p><strong>BatteryDynamic</strong>: Uses kilojoules (kJ) for internal energy state calculations and converts to/from kWh at the interface boundaries using utility functions <code class="docutils literal notranslate"><span class="pre">kWh2kJ()</span></code> and <code class="docutils literal notranslate"><span class="pre">kJ2kWh()</span></code></p></li>
+<li><p><strong>BatteryReservoir</strong>: Uses kilowatt-hours (kWh) consistently throughout</p></li>
 <li><p><strong>BatteryLithiumIon</strong>: Uses kilowatt-hours (kWh) consistently throughout</p></li>
 </ul>
 </section>
@@ -567,6 +576,10 @@
 <section id="output-and-analysis">
 <h2>Output and Analysis<a class="headerlink" href="#output-and-analysis" title="Link to this heading">#</a></h2>
 <p>While internal calculations use kW/kWh, output plots and analysis may display results in MW/MWh for better readability when dealing with large-scale systems. This conversion is performed only at the presentation layer.</p>
+</section>
+<section id="numeric-precision">
+<h2>Numeric Precision<a class="headerlink" href="#numeric-precision" title="Link to this heading">#</a></h2>
+<p>Data channels and inputs use <code class="docutils literal notranslate"><span class="pre">hercules_float_type</span></code> (float32) to save memory and output size. Time (<code class="docutils literal notranslate"><span class="pre">time</span></code> and any arrays of time values) uses <code class="docutils literal notranslate"><span class="pre">hercules_time_type</span></code> (float64), since float32 cannot resolve sub-second time steps over long simulations. Both are defined in <code class="docutils literal notranslate"><span class="pre">hercules/utilities.py</span></code>.</p>
 </section>
 <section id="historical-note">
 <h2>Historical Note<a class="headerlink" href="#historical-note" title="Link to this heading">#</a></h2>
@@ -614,11 +627,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="timing.html"
+       href="nomenclature.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Timing</p>
+        <p class="prev-next-title">Nomenclature</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -646,6 +659,7 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-and-analysis">Output and Analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numeric-precision">Numeric Precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#historical-note">Historical Note</a></li>
 </ul>
   </nav></div>

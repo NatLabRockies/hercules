@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Analysis &#8212; HERCULES</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-3V1BDK8KEJ');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){ dataLayer.push(arguments); }
+                gtag('consent', 'default', {
+                    'ad_storage': 'denied',
+                    'ad_user_data': 'denied',
+                    'ad_personalization': 'denied',
+                    'analytics_storage': 'denied'
+                });
+                gtag('js', new Date());
+                gtag('config', 'G-3V1BDK8KEJ');
+            </script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'analysis';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Analysis regions" href="analysis_regions.html" />
+    <link rel="prev" title="Linear Generator" href="linear_generator.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/herc.png" class="logo__image only-light" alt="HERCULES - Home"/>
+    <img src="_static/herc.png" class="logo__image only-dark pst-js-only" alt="HERCULES - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Hercules
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Installation and Contribution</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="install.html">Installation instructions</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="contribute.html">Contributing to Hercules</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Running Hercules</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="running_hercules.html">Running Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="order_of_op.html">Order of Operations</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Key Concepts</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
+<li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
+<li class="toctree-l1"><a class="reference internal" href="component_types.html">Component Names, Types, and Categories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="adding_components.html">Adding a New Component</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hercules_model.html">HerculesModel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output_files.html">Output Files</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plant Components</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="wind.html">Wind Farm Components</a></li>
+<li class="toctree-l1"><a class="reference internal" href="power_playback.html">Power Playback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solar_pv.html">Solar PV</a></li>
+<li class="toctree-l1"><a class="reference internal" href="battery.html">Battery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrolyzer.html">Electrolyzer Plant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="thermal_component_base.html">Thermal Component Base</a></li>
+<li class="toctree-l1"><a class="reference internal" href="open_cycle_gas_turbine.html">Open Cycle Gas Turbine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="steam_turbine.html">Steam Turbine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="hercules_input.html">Hercules Input Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gridstatus_download.html">Grid Status Data Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resource_downloading.html">Solar and Wind Resource Downloading and Upsampling</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="examples_overview.html">Examples Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/00_wind_farm_only.html">Example 00: Wind only</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/00c_power_playback.html">Example 00c: Power Playback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/01_wind_farm_dof1_model.html">Example 01: Wind Only: 1-DOF model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/02a_wind_farm_realistic_inflow.html">Example 02a: Wind Farm Realistic Inflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/02b_wind_farm_realistic_inflow_precom_floris.html">Example 02b: Wind Farm Realistic Inflow (Precomputed FLORIS)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/02c_wind_farm_realistic_inflow_direct.html">Example 02c: Wind Farm Realistic Inflow (Direct - No Wake Modeling)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/03_wind_and_solar.html">Example 03: Wind and solar hybrid plant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/04_wind_and_storage.html">Example 04: Wind and storage hybrid plant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/05_wind_and_storage_with_lmp.html">Example 05: Wind and storage with LMP-based control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/06_wind_and_hydrogen.html">Example 06: Wind and hydrogen hybrid plant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/07_thermal_plants.html">Example 07: Thermal Plants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/08_multi_unit_thermal_plants.html">Example 08: Multi-unit Thermal Plants</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/09_linear_generator.html">Example 09: Linear Generator</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/NatLabRockies/hercules" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/NatLabRockies/hercules/edit/develop/docs/analysis.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/NatLabRockies/hercules/issues/new?title=Issue%20on%20page%20%2Fanalysis.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/analysis.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Analysis</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rules">Rules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-market">Energy market</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting">Plotting</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interactive-exploration">Interactive exploration</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="analysis">
+<h1>Analysis<a class="headerlink" href="#analysis" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">hercules.analysis</span></code> post-processes one Hercules simulation: POI limiting, energy, revenue,
+storage metrics, accredited capacity, plotting and the ENPAX/ProFAST hand-off. Every public
+function takes a single <code class="docutils literal notranslate"><span class="pre">HerculesOutput</span></code> as its first argument; combining simulations is
+left to the user.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hercules</span><span class="w"> </span><span class="kn">import</span> <span class="n">HerculesOutput</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hercules.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">energy_market</span><span class="p">,</span> <span class="n">utilities</span>
+
+<span class="n">ho</span> <span class="o">=</span> <span class="n">HerculesOutput</span><span class="p">(</span><span class="s2">"outputs/hercules_output.h5"</span><span class="p">)</span>
+<span class="n">utilities</span><span class="o">.</span><span class="n">add_POI_limited_columns</span><span class="p">(</span><span class="n">ho</span><span class="p">)</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="n">utilities</span><span class="o">.</span><span class="n">compute_energy_annual_MWh</span><span class="p">(</span><span class="n">ho</span><span class="p">)</span>
+<span class="n">revenue</span> <span class="o">=</span> <span class="n">energy_market</span><span class="o">.</span><span class="n">compute_revenue_RT_annual</span><span class="p">(</span><span class="n">ho</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>See example 05 (<code class="docutils literal notranslate"><span class="pre">analyze_outputs.py</span></code>) for a complete script.</p>
+<p>To reduce memory, load with <code class="docutils literal notranslate"><span class="pre">HerculesOutput(filename,</span> <span class="pre">dt_df=...)</span></code> to downsample; analysis
+uses <code class="docutils literal notranslate"><span class="pre">ho.metadata[&quot;dt_df&quot;]</span></code> as the time step. See
+<a class="reference internal" href="output_files.html#downsampling-on-load"><span class="std std-ref">Downsampling on Load</span></a> for the POI-limiting caveat.</p>
+<section id="rules">
+<h2>Rules<a class="headerlink" href="#rules" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Logged, not reconstructed.</strong> Anything known during the simulation (prices, offers,
+offer prices, cleared amounts, SOC, peak flags) is logged by Hercules or Hycon and read
+back. Post-processing only computes integrals and aggregates of logged signals,
+settlement (two-settlement revenue, POI limiting), control-independent benchmarks (TBX)
+and region market determinations (RA hours, peak blocks, capacity prices).</p></li>
+<li><p><strong>POI limiting comes first.</strong> Hercules lets <code class="docutils literal notranslate"><span class="pre">plant.power_export</span></code> exceed
+<code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_export</span></code>. <code class="docutils literal notranslate"><span class="pre">utilities.add_POI_limited_columns</span></code> adds
+<code class="docutils literal notranslate"><span class="pre">analysis.plant.power_export_POI_limited</span></code>, <code class="docutils literal notranslate"><span class="pre">analysis.plant.power_export_POI_excess</span></code> and
+<code class="docutils literal notranslate"><span class="pre">analysis.&lt;component&gt;.power_POI_limited</span></code>. The cut is taken only from components with
+positive power. It is distributed first by an explicit <code class="docutils literal notranslate"><span class="pre">curtailment_order</span></code> specification, then, if that doesn’t exist, the order
+logged by Hycon’s supervisory controller
+(<code class="docutils literal notranslate"><span class="pre">controller.&lt;name&gt;.curtailment_rank_&lt;component&gt;</span></code>), and finally if there are no other specifications, it is distributed in proportion to positive power.
+The limited component columns sum to the limited export. A warning is raised when the
+removed energy exceeds <code class="docutils literal notranslate"><span class="pre">warn_fraction</span></code> of the exported energy. Import beyond
+<code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_import</span></code> is not limited (it would change storage state); a
+warning is raised when it exceeds the same fraction.</p></li>
+<li><p><strong>Delivered vs physical.</strong> Energy, revenue, capacity factor, capacity market and
+ENPAX/ProFAST functions use the POI-limited columns (and add them if missing). Storage
+metrics use the raw logged signals, since the POI cut does not change what the equipment
+did.</p></li>
+<li><p><strong>Names.</strong> Columns added by analysis are prefixed <code class="docutils literal notranslate"><span class="pre">analysis.</span></code>. Function names are
+quantity-first with explicit non-default units (<code class="docutils literal notranslate"><span class="pre">compute_energy_total_MWh</span></code>,
+<code class="docutils literal notranslate"><span class="pre">compute_revenue_RT_annual</span></code>). Power is kW, energy kWh unless suffixed (<code class="docutils literal notranslate"><span class="pre">_MW</span></code>, <code class="docutils literal notranslate"><span class="pre">_MWh</span></code>),
+LMPs $/MWh, money <code class="docutils literal notranslate"><span class="pre">_USD</span></code>. Default column names are used only for Hercules channels;
+controller columns (<code class="docutils literal notranslate"><span class="pre">controller.&lt;name&gt;.&lt;signal&gt;</span></code>) are passed explicitly.</p></li>
+<li><p><strong>Annual values</strong> scale the simulation total by <code class="docutils literal notranslate"><span class="pre">hours_per_year</span></code> (default 8760) over the
+hours represented by the rows of <code class="docutils literal notranslate"><span class="pre">ho.df</span></code>.</p></li>
+</ol>
+</section>
+<section id="energy-market">
+<h2>Energy market<a class="headerlink" href="#energy-market" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_revenue_RT_*</span></code> and <code class="docutils literal notranslate"><span class="pre">compute_revenue_DA_*</span></code> settle all energy at one price; charging
+is a cost.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_revenue_two_settlement_*(ho,</span> <span class="pre">power_column,</span> <span class="pre">power_cleared_DA_column)</span></code> pays the
+logged cleared DA power at the DA LMP and the deviation (delivered minus cleared) at the
+RT LMP. Returns <code class="docutils literal notranslate"><span class="pre">(total,</span> <span class="pre">DA,</span> <span class="pre">RT)</span></code>. <code class="docutils literal notranslate"><span class="pre">add_revenue_two_settlement_columns</span></code> adds the per-step
+values as <code class="docutils literal notranslate"><span class="pre">analysis.&lt;name&gt;_revenue_DA</span></code> and <code class="docutils literal notranslate"><span class="pre">analysis.&lt;name&gt;_revenue_RT</span></code>. Cleared DA above
+the POI is not curtailed; the shortfall settles at RT.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compute_revenue_TBX_*(ho,</span> <span class="pre">power_rated,</span> <span class="pre">duration_hours=4,</span> <span class="pre">...)</span></code> is the perfect-foresight
+daily arbitrage benchmark, independent of the control. Prices are averaged into
+<code class="docutils literal notranslate"><span class="pre">block_minutes</span></code> blocks (60 for the published hourly TBX, 5 for sub-hourly RT); each day
+discharges in the most expensive <code class="docutils literal notranslate"><span class="pre">duration_hours</span></code> and charges in the cheapest
+<code class="docutils literal notranslate"><span class="pre">duration_hours</span> <span class="pre">/</span> <span class="pre">roundtrip_efficiency</span></code>. Days with too few blocks are dropped, and with
+<code class="docutils literal notranslate"><span class="pre">allow_skip</span></code> negative days earn 0. <code class="docutils literal notranslate"><span class="pre">day_timezone</span></code> sets the calendar day. <code class="docutils literal notranslate"><span class="pre">block_minutes</span></code>
+shorter than the simulation time step raises.</p></li>
+</ul>
+</section>
+<section id="plotting">
+<h2>Plotting<a class="headerlink" href="#plotting" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">plotting.plot_timeseries_plotly(ho,</span> <span class="pre">columns,</span> <span class="pre">...)</span></code> draws one row per entry of <code class="docutils literal notranslate"><span class="pre">columns</span></code> (a
+list entry shares a row), then plant export with its POI-limited value and the interconnect
+limit, then the LMPs. <code class="docutils literal notranslate"><span class="pre">shade_columns</span></code> shades 0/1 columns (e.g. a logged peak flag) over all
+rows; NaN is not shaded. Each trace keeps the min and max of each time bin, so spikes
+survive: by default at most 20000 points per trace, or bins of width <code class="docutils literal notranslate"><span class="pre">plot_dt</span></code> (s). Shading
+uses the full-resolution data.</p>
+<section id="interactive-exploration">
+<h3>Interactive exploration<a class="headerlink" href="#interactive-exploration" title="Link to this heading">#</a></h3>
+<p>For long, high-resolution outputs (e.g. two years at 1 s), <code class="docutils literal notranslate"><span class="pre">plotting.serve_timeseries_plotly</span></code>
+serves the same figure as a <a class="reference external" href="https://dash.plotly.com">Dash</a> app. This enables the figure to be on a server that can be viewed remotely, which is a good option if the output is too large for local exploration. The full data stays in
+Python; on every zoom or pan the visible range is re-decimated to <code class="docutils literal notranslate"><span class="pre">n_points</span></code> (default 2000)
+points per trace, so you can go from the whole simulation down to single steps. It takes
+the same row arguments as <code class="docutils literal notranslate"><span class="pre">plot_timeseries_plotly</span></code> and blocks until stopped (Ctrl+C).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hercules</span><span class="w"> </span><span class="kn">import</span> <span class="n">HerculesOutput</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hercules.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">plotting</span>
+
+<span class="n">ho</span> <span class="o">=</span> <span class="n">HerculesOutput</span><span class="p">(</span><span class="s2">"outputs/hercules_output.h5"</span><span class="p">)</span>
+<span class="n">plotting</span><span class="o">.</span><span class="n">serve_timeseries_plotly</span><span class="p">(</span><span class="n">ho</span><span class="p">,</span> <span class="p">[</span><span class="s2">"battery.power"</span><span class="p">,</span> <span class="s2">"battery.SOC"</span><span class="p">],</span> <span class="n">port</span><span class="o">=</span><span class="mi">8050</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The server binds to <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> by default. Dash has no authentication, so do not set
+<code class="docutils literal notranslate"><span class="pre">host=&quot;0.0.0.0&quot;</span></code> on shared machines. To view a server running on a remote (e.g. HPC compute)
+node, forward the port from your machine and open <code class="docutils literal notranslate"><span class="pre">http://localhost:8050</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-N<span class="w"> </span>-o<span class="w"> </span><span class="nv">ExitOnForwardFailure</span><span class="o">=</span>yes<span class="w"> </span>-L<span class="w"> </span><span class="m">8050</span>:localhost:8050<span class="w"> </span>-J<span class="w"> </span>&lt;user&gt;@&lt;login-node&gt;<span class="w"> </span>&lt;user&gt;@&lt;compute-node&gt;
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">-N</span></code> keeps the tunnel open without a shell, so the command appears to hang; leave it running.
+If ssh reports <code class="docutils literal notranslate"><span class="pre">bind</span> <span class="pre">[127.0.0.1]:8050:</span> <span class="pre">Address</span> <span class="pre">already</span> <span class="pre">in</span> <span class="pre">use</span></code>, another process (often an
+old tunnel or a local server) holds the port on your machine: stop it (<code class="docutils literal notranslate"><span class="pre">lsof</span> <span class="pre">-i</span> <span class="pre">:8050</span></code>) or
+forward a different local port, e.g. <code class="docutils literal notranslate"><span class="pre">-L</span> <span class="pre">8051:localhost:8050</span></code> and open
+<code class="docutils literal notranslate"><span class="pre">http://localhost:8051</span></code>.</p>
+</section>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="linear_generator.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Linear Generator</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="analysis_regions.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Analysis regions</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rules">Rules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-market">Energy market</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting">Plotting</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#interactive-exploration">Interactive exploration</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By National Laboratory of the Rockies
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2025.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

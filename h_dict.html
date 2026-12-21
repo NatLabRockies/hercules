@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -591,15 +598,15 @@
 <td><p>Output folder name</p></td>
 <td><p>“outputs”</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output_file</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output_filename</span></code></p></td>
 <td><p>str</p></td>
 <td><p>Output HDF5 file name</p></td>
 <td><p>“hercules_output.h5”</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">overwrite_outputs</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">auto_increment_filenames</span></code></p></td>
 <td><p>bool</p></td>
-<td><p>If True, removes the existing output files in the <code class="docutils literal notranslate"><span class="pre">output_dir</span></code></p></td>
-<td><p>True</p></td>
+<td><p>If True, append an incrementing number to an existing output filename instead of replacing it</p></td>
+<td><p>False</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Logging Configuration</strong></p></td>
 <td><p></p></td>
@@ -651,52 +658,47 @@
 <td><p>Plant-level configuration</p></td>
 <td><p>-</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_export</span></code></p></td>
 <td><p>float</p></td>
-<td><p>Maximum power limit in kW</p></td>
+<td><p>Maximum power exported at the POI in kW</p></td>
 <td><p>-</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Optional Global Parameters</strong></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_import</span></code></p></td>
+<td><p>float</p></td>
+<td><p>Maximum power imported at the POI in kW, available to storage and loads on top of local generation (<code class="docutils literal notranslate"><span class="pre">.inf</span></code> for no limit)</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Optional Global Parameters</strong></p></td>
 <td><p></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>Enable verbose logging</p></td>
 <td><p>False</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
 <td><p>str</p></td>
 <td><p>Simulation name</p></td>
 <td><p>-</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">description</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">description</span></code></p></td>
 <td><p>str</p></td>
 <td><p>Simulation description</p></td>
 <td><p>-</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log_every_n</span></code></p></td>
-<td><p>int</p></td>
-<td><p>Log every N simulation steps to output log (default: 1)</p></td>
-<td><p>1</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">external_data</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>External data configuration</p></td>
 <td><p>-</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">external_data_file</span></code></p></td>
-<td><p>str</p></td>
-<td><p>External data file path (deprecated, use <code class="docutils literal notranslate"><span class="pre">external_data</span></code> instead)</p></td>
-<td><p>-</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">controller</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">controller</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>Controller configuration</p></td>
 <td><p>-</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Hybrid Plant Components</strong></p></td>
+<tr class="row-even"><td><p><strong>Hybrid Plant Components</strong></p></td>
 <td><p></p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -708,12 +710,12 @@
 <section id="wind-farm">
 <h3>Wind Farm<a class="headerlink" href="#wind-farm" title="Link to this heading">#</a></h3>
 <p>| <code class="docutils literal notranslate"><span class="pre">component_type</span></code> | str | Must be “WindFarm” or “WindFarmSCADAPower” |
-| <code class="docutils literal notranslate"><span class="pre">floris_input_file</span></code> | str | FLORIS input file path |
+| <code class="docutils literal notranslate"><span class="pre">floris_input_filename</span></code> | str | FLORIS input file path |
 | <code class="docutils literal notranslate"><span class="pre">wind_input_filename</span></code> | str | Wind data input file |
-| <code class="docutils literal notranslate"><span class="pre">turbine_file_name</span></code> | str | Turbine configuration file |
-| <code class="docutils literal notranslate"><span class="pre">log_file_name</span></code> | str | Wind farm log file path |
-| <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> | list | List of channels to log (e.g., [“power”, “wind_speed_mean_background”, “turbine_powers”]) |
-| <code class="docutils literal notranslate"><span class="pre">floris_update_time_s</span></code> | float | How often to update FLORIS wake calculations in seconds |</p>
+| <code class="docutils literal notranslate"><span class="pre">turbine_filename</span></code> | str | Turbine configuration file |
+| <code class="docutils literal notranslate"><span class="pre">log_filename</span></code> | str | Wind farm log file path |
+| <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> | list | List of channels to log (e.g., [“power”, “power_hypothetical”, “wind_speed_mean_background”, “turbine_powers”]) |
+| <code class="docutils literal notranslate"><span class="pre">floris_update_time</span></code> | float | How often to update FLORIS wake calculations in seconds |</p>
 </section>
 <section id="solar-farm">
 <h3>Solar Farm<a class="headerlink" href="#solar-farm" title="Link to this heading">#</a></h3>
@@ -728,8 +730,8 @@
 | <code class="docutils literal notranslate"><span class="pre">lat</span></code> | float | Latitude |
 | <code class="docutils literal notranslate"><span class="pre">lon</span></code> | float | Longitude |
 | <code class="docutils literal notranslate"><span class="pre">elev</span></code> | float | Elevation in meters |
-| <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> | list | Channels to log (e.g. <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">ac_power_available</span></code>, <code class="docutils literal notranslate"><span class="pre">dc_power_available</span></code>, <code class="docutils literal notranslate"><span class="pre">dni</span></code>, <code class="docutils literal notranslate"><span class="pre">poa</span></code>, <code class="docutils literal notranslate"><span class="pre">aoi</span></code>) — see <a class="reference internal" href="solar_pv.html"><span class="std std-doc">Solar PV</span></a> |
-| <code class="docutils literal notranslate"><span class="pre">initial_conditions</span></code> | dict | Initial <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">dni</span></code>, <code class="docutils literal notranslate"><span class="pre">poa</span></code> placeholders; modeled values are not all applied on init, and <code class="docutils literal notranslate"><span class="pre">power</span></code> is updated to the modeled AC value on the first <code class="docutils literal notranslate"><span class="pre">step()</span></code> |</p>
+| <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> | list | Channels to log (e.g. <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">power_hypothetical</span></code>, <code class="docutils literal notranslate"><span class="pre">DC_power_hypothetical</span></code>, <code class="docutils literal notranslate"><span class="pre">DNI</span></code>, <code class="docutils literal notranslate"><span class="pre">POA</span></code>, <code class="docutils literal notranslate"><span class="pre">AOI</span></code>) — see <a class="reference internal" href="solar_pv.html"><span class="std std-doc">Solar PV</span></a> |
+| <code class="docutils literal notranslate"><span class="pre">initial_conditions</span></code> | dict | Initial <code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">DNI</span></code>, <code class="docutils literal notranslate"><span class="pre">POA</span></code> placeholders; modeled values are not all applied on init, and <code class="docutils literal notranslate"><span class="pre">power</span></code> is updated to the modeled AC value on the first <code class="docutils literal notranslate"><span class="pre">step()</span></code> |</p>
 </section>
 <section id="battery">
 <h3>Battery<a class="headerlink" href="#battery" title="Link to this heading">#</a></h3>
@@ -744,7 +746,7 @@
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">component_type</span></code></p></td>
 <td><p>str</p></td>
-<td><p>“BatterySimple” or “BatteryLithiumIon”</p></td>
+<td><p>“BatteryDynamic”, “BatteryReservoir” or “BatteryLithiumIon”</p></td>
 <td><p>Required</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">energy_capacity</span></code></p></td>
@@ -752,22 +754,22 @@
 <td><p>Deliverable energy capacity in kWh</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">charge_rate</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">power_charge_max</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Maximum charge rate in kW</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">discharge_rate</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">power_discharge_max</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Maximum discharge rate in kW</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_SOC</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SOC_max</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Maximum state of charge (0-1). Values &lt; 1 indicate degradation.</p></td>
 <td><p>1.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_SOC</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SOC_min</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Minimum state of charge (0-1). Values &gt; 0 indicate degradation.</p></td>
 <td><p>0.0</p></td>
@@ -777,45 +779,20 @@
 <td><p>Contains initial SOC</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">allow_grid_power_consumption</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>Allow grid power consumption</p></td>
-<td><p>False</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log_channels</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log_channels</span></code></p></td>
 <td><p>list</p></td>
-<td><p>List of channels to log (e.g., [“power”, “soc”, “power_setpoint”])</p></td>
+<td><p>List of channels to log (e.g., [“power”, “DC_power”, “SOC”, “power_setpoint”])</p></td>
 <td><p>[“power”]</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">roundtrip_efficiency</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">roundtrip_efficiency</span></code></p></td>
 <td><p>float</p></td>
-<td><p>Roundtrip efficiency (BatterySimple only)</p></td>
+<td><p>Roundtrip efficiency (0-1), applied on charging (BatteryDynamic and BatteryReservoir)</p></td>
 <td><p>1.0</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">self_discharge_time_constant</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time_constant_self_discharge</span></code></p></td>
 <td><p>float</p></td>
-<td><p>Self-discharge time constant in seconds (BatterySimple only)</p></td>
+<td><p>Self-discharge time constant in seconds (BatteryDynamic and BatteryReservoir)</p></td>
 <td><p>inf</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">track_usage</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>Enable usage tracking (BatterySimple only)</p></td>
-<td><p>False</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage_calc_interval</span></code></p></td>
-<td><p>int</p></td>
-<td><p>Usage calculation interval in seconds (BatterySimple only)</p></td>
-<td><p>100</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage_lifetime</span></code></p></td>
-<td><p>float</p></td>
-<td><p>Battery lifetime in years (BatterySimple only)</p></td>
-<td><p>-</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage_cycles</span></code></p></td>
-<td><p>int</p></td>
-<td><p>Number of cycles until replacement (BatterySimple only)</p></td>
-<td><p>-</p></td>
 </tr>
 </tbody>
 </table>
@@ -884,7 +861,7 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;OpenCycleGasTurbine&quot;</span></code></p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rated_capacity</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">capacity_rated</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Rated power output in kW</p></td>
 <td><p>Required</p></td>
@@ -894,12 +871,12 @@
 <td><p>Initial state (<code class="docutils literal notranslate"><span class="pre">power</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>)</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_stable_load_fraction</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">load_stable_min_fraction</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Minimum stable load as fraction of rated capacity</p></td>
 <td><p>0.40</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ramp_rate_fraction</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ramp_rate_fraction_per_min</span></code></p></td>
 <td><p>float</p></td>
 <td><p>Ramp rate as fraction of rated capacity per minute</p></td>
 <td><p>0.10</p></td>
@@ -924,7 +901,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">external_data_file</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">external_data_filename</span></code></p></td>
 <td><p>str</p></td>
 <td><p>Path to CSV file with external time series data</p></td>
 <td><p>Optional (if not specified, <code class="docutils literal notranslate"><span class="pre">external_data</span></code> is ignored)</p></td>
@@ -944,7 +921,6 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">log_channels:</span> <span class="pre">[channel1,</span> <span class="pre">channel2]</span></code>: Only listed channels are logged</p></li>
 </ul>
 <p><strong>Note</strong>: All channels from the external data file are always available to the controller via <code class="docutils literal notranslate"><span class="pre">h_dict[&quot;external_signals&quot;]</span></code>, regardless of the <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> setting. The <code class="docutils literal notranslate"><span class="pre">log_channels</span></code> parameter only controls which channels are written to the HDF5 output file.</p>
-<p><strong>Old format</strong> (deprecated): Setting <code class="docutils literal notranslate"><span class="pre">external_data_file</span></code> at the top level is still supported but shows a deprecation warning. Use the <code class="docutils literal notranslate"><span class="pre">external_data</span></code> dict format instead.</p>
 </section>
 </section>
 </section>

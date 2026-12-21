@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -261,6 +261,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -282,6 +283,12 @@
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -661,13 +668,13 @@
 <p>HHV net plant efficiency varies with load based on the <code class="docutils literal notranslate"><span class="pre">efficiency_table</span></code>. The fuel volume rate is calculated as:</p>
 <div class="math notranslate nohighlight">
 \[
-\text{fuel\_volume\_rate} = \frac{\text{power}}{\text{efficiency} \times \text{hhv}}
+\text{fuel\_volume\_rate} = \frac{\text{power}}{\text{efficiency} \times \text{HHV}}
 \]</div>
 <p>Where:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">power</span></code> is in W (converted from kW internally)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">efficiency</span></code> is the HHV net efficiency interpolated from the efficiency table</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">hhv</span></code> is the higher heating value in J/m³ (default 39.05 MJ/m³ for natural gas [6])</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HHV</span></code> is the higher heating value in J/m³ (default 39.05 MJ/m³ for natural gas [6])</p></li>
 <li><p>Result is fuel volume rate in m³/s</p></li>
 </ul>
 <p>The fuel mass rate is then computed from the volume rate using the fuel density [6]:</p>
@@ -688,7 +695,8 @@
 <p>The YAML configuration for the combined cycle plant includes list <code class="docutils literal notranslate"><span class="pre">units</span></code> and <code class="docutils literal notranslate"><span class="pre">unit_names</span></code>, as then as subdictionaries, list the configuration for each unit. The <code class="docutils literal notranslate"><span class="pre">component_type</span></code> of each unit must be <code class="docutils literal notranslate"><span class="pre">OpenCycleGasTurbine</span></code> or <code class="docutils literal notranslate"><span class="pre">SteamTurbine</span></code>.</p>
 <p>The units listed under the <code class="docutils literal notranslate"><span class="pre">units</span></code> field are used to index the subdictionaries for each unit, which specify the parameters and initial conditions for each unit. For <code class="docutils literal notranslate"><span class="pre">units:</span> <span class="pre">[&quot;open_cycle_gas_turbine&quot;,</span> <span class="pre">&quot;steam_turbine&quot;]</span></code>, the YAML file must include two subdictionaries with keys <code class="docutils literal notranslate"><span class="pre">open_cycle_gas_turbine:</span></code> and <code class="docutils literal notranslate"><span class="pre">steam_turbine:</span></code> that specify the parameters and initial conditions for each of the two units. The <code class="docutils literal notranslate"><span class="pre">unit_names</span></code> field is a list of unique names for each unit, which are used to identify the units in the HDF5 output file and in the <code class="docutils literal notranslate"><span class="pre">h_dict</span></code> passed to controllers. For example, if <code class="docutils literal notranslate"><span class="pre">unit_names:</span> <span class="pre">[&quot;OCGT&quot;,</span> <span class="pre">&quot;ST&quot;]</span></code>, then the two gas turbines will be identified as <code class="docutils literal notranslate"><span class="pre">OCGT</span></code> and <code class="docutils literal notranslate"><span class="pre">ST</span></code> in the output file and in the <code class="docutils literal notranslate"><span class="pre">h_dict</span></code>.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">plant</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">interconnect_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100000</span><span class="w">  </span><span class="c1"># kW (100 MW)</span>
+<span class="w">  </span><span class="nt">interconnect_limit_export</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100000</span><span class="w">  </span><span class="c1"># kW (100 MW)</span>
+<span class="w">  </span><span class="nt">interconnect_limit_import</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">  </span><span class="c1"># kW</span>
 <span class="w">  </span><span class="nt">power_setpoint_schedule</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">time</span><span class="p">:</span><span class="w"> </span><span class="c1"># Time in seconds from start</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
@@ -714,18 +722,18 @@
 
 <span class="w">  </span><span class="nt">open_cycle_gas_turbine</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OpenCycleGasTurbine</span>
-<span class="w">    </span><span class="nt">rated_capacity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70000</span><span class="w">  </span><span class="c1"># kW (70 MW)</span>
-<span class="w">    </span><span class="nt">min_stable_load_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.4</span><span class="w">  </span><span class="c1"># 40% minimum operating point</span>
-<span class="w">    </span><span class="nt">ramp_rate_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span><span class="w">  </span><span class="c1"># 10%/min ramp rate</span>
-<span class="w">    </span><span class="nt">run_up_rate_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">  </span><span class="c1"># 5%/min run up rate</span>
-<span class="w">    </span><span class="nt">hot_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1800.0</span><span class="w">  </span><span class="c1"># 30 minutes</span>
-<span class="w">    </span><span class="nt">warm_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2700.0</span><span class="w">  </span><span class="c1"># 45 minutes</span>
-<span class="w">    </span><span class="nt">cold_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2700.0</span><span class="w">  </span><span class="c1"># 45 minutes</span>
-<span class="w">    </span><span class="nt">min_up_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400</span><span class="w">  </span><span class="c1"># 4 hour</span>
-<span class="w">    </span><span class="nt">min_down_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200</span><span class="w">  </span><span class="c1"># 2 hour</span>
+<span class="w">    </span><span class="nt">capacity_rated</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70000</span><span class="w">  </span><span class="c1"># kW (70 MW)</span>
+<span class="w">    </span><span class="nt">load_stable_min_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.4</span><span class="w">  </span><span class="c1"># 40% minimum operating point</span>
+<span class="w">    </span><span class="nt">ramp_rate_fraction_per_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span><span class="w">  </span><span class="c1"># 10%/min ramp rate</span>
+<span class="w">    </span><span class="nt">run_up_rate_fraction_per_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">  </span><span class="c1"># 5%/min run up rate</span>
+<span class="w">    </span><span class="nt">startup_time_hot</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1800.0</span><span class="w">  </span><span class="c1"># 30 minutes</span>
+<span class="w">    </span><span class="nt">startup_time_warm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2700.0</span><span class="w">  </span><span class="c1"># 45 minutes</span>
+<span class="w">    </span><span class="nt">startup_time_cold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2700.0</span><span class="w">  </span><span class="c1"># 45 minutes</span>
+<span class="w">    </span><span class="nt">up_time_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400</span><span class="w">  </span><span class="c1"># 4 hour</span>
+<span class="w">    </span><span class="nt">down_time_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200</span><span class="w">  </span><span class="c1"># 2 hour</span>
 <span class="w">    </span><span class="c1"># Natural gas properties from [6] Staffell, "The Energy and Fuel Data Sheet", 2011</span>
 <span class="w">    </span><span class="c1"># HHV: 39.05 MJ/m³, Density: 0.768 kg/m³</span>
-<span class="w">    </span><span class="nt">hhv</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">39050000</span><span class="w">  </span><span class="c1"># J/m³ for natural gas (39.05 MJ/m³) [6]</span>
+<span class="w">    </span><span class="nt">HHV</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">39050000</span><span class="w">  </span><span class="c1"># J/m³ for natural gas (39.05 MJ/m³) [6]</span>
 <span class="w">    </span><span class="nt">fuel_density</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.768</span><span class="w">  </span><span class="c1"># kg/m³ for natural gas [6]</span>
 <span class="w">    </span><span class="nt">efficiency_table</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">power_fraction</span><span class="p">:</span>
@@ -747,18 +755,18 @@
 
 <span class="w">  </span><span class="nt">steam_turbine</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">component_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SteamTurbine</span>
-<span class="w">    </span><span class="nt">rated_capacity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">  </span><span class="c1"># kW (30 MW)</span>
-<span class="w">    </span><span class="nt">min_stable_load_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.4</span><span class="w">  </span><span class="c1"># 40% minimum operating point</span>
-<span class="w">    </span><span class="nt">ramp_rate_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">  </span><span class="c1"># 5%/min ramp rate</span>
-<span class="w">    </span><span class="nt">run_up_rate_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.02</span><span class="w">  </span><span class="c1"># 2%/min run up rate</span>
-<span class="w">    </span><span class="nt">hot_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3600.0</span><span class="w">  </span><span class="c1"># 1 hour</span>
-<span class="w">    </span><span class="nt">warm_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200.0</span><span class="w">  </span><span class="c1"># 2 hours</span>
-<span class="w">    </span><span class="nt">cold_startup_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400.0</span><span class="w">  </span><span class="c1"># 4 hours</span>
-<span class="w">    </span><span class="nt">min_up_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400</span><span class="w">  </span><span class="c1"># 4 hour</span>
-<span class="w">    </span><span class="nt">min_down_time</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200</span><span class="w">  </span><span class="c1"># 2 hour</span>
+<span class="w">    </span><span class="nt">capacity_rated</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">  </span><span class="c1"># kW (30 MW)</span>
+<span class="w">    </span><span class="nt">load_stable_min_fraction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.4</span><span class="w">  </span><span class="c1"># 40% minimum operating point</span>
+<span class="w">    </span><span class="nt">ramp_rate_fraction_per_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span><span class="w">  </span><span class="c1"># 5%/min ramp rate</span>
+<span class="w">    </span><span class="nt">run_up_rate_fraction_per_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.02</span><span class="w">  </span><span class="c1"># 2%/min run up rate</span>
+<span class="w">    </span><span class="nt">startup_time_hot</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3600.0</span><span class="w">  </span><span class="c1"># 1 hour</span>
+<span class="w">    </span><span class="nt">startup_time_warm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200.0</span><span class="w">  </span><span class="c1"># 2 hours</span>
+<span class="w">    </span><span class="nt">startup_time_cold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400.0</span><span class="w">  </span><span class="c1"># 4 hours</span>
+<span class="w">    </span><span class="nt">up_time_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14400</span><span class="w">  </span><span class="c1"># 4 hour</span>
+<span class="w">    </span><span class="nt">down_time_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7200</span><span class="w">  </span><span class="c1"># 2 hour</span>
 <span class="w">    </span><span class="c1"># Natural gas properties from [6] Staffell, "The Energy and Fuel Data Sheet", 2011</span>
 <span class="w">    </span><span class="c1"># HHV: 39.05 MJ/m³, Density: 0.768 kg/m³</span>
-<span class="w">    </span><span class="c1"># hhv: 39050000  # J/m³ for natural gas (39.05 MJ/m³) [6]</span>
+<span class="w">    </span><span class="c1"># HHV: 39050000  # J/m³ for natural gas (39.05 MJ/m³) [6]</span>
 <span class="w">    </span><span class="c1"># fuel_density: 0.768  # kg/m³ for natural gas [6]</span>
 <span class="w">    </span><span class="nt">efficiency_table</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">power_fraction</span><span class="p">:</span>

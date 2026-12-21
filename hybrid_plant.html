@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -515,6 +522,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#available-components">Available Components</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generator-classification">Generator Classification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plant-level-outputs">Plant-Level Outputs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sign-convention">Sign Convention</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#component-registry">Component Registry</a></li>
 </ul>
             </nav>
@@ -561,37 +570,42 @@
 <td><p>Yes</p></td>
 <td><p><a class="reference internal" href="solar_pv.html"><span class="std std-doc">Solar PV</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BatterySimple</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BatteryDynamic</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">storage</span></code></p></td>
 <td><p>No</p></td>
 <td><p><a class="reference internal" href="battery.html"><span class="std std-doc">Battery</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BatteryLithiumIon</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BatteryReservoir</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">storage</span></code></p></td>
 <td><p>No</p></td>
 <td><p><a class="reference internal" href="battery.html"><span class="std std-doc">Battery</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ElectrolyzerPlant</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BatteryLithiumIon</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">storage</span></code></p></td>
+<td><p>No</p></td>
+<td><p><a class="reference internal" href="battery.html"><span class="std std-doc">Battery</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ElectrolyzerPlant</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">load</span></code></p></td>
 <td><p>No</p></td>
 <td><p><a class="reference internal" href="electrolyzer.html"><span class="std std-doc">Electrolyzer</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OpenCycleGasTurbine</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OpenCycleGasTurbine</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">generator</span></code></p></td>
 <td><p>Yes</p></td>
 <td><p><a class="reference internal" href="open_cycle_gas_turbine.html"><span class="std std-doc">Open Cycle Gas Turbine</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LinearGenerator</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearGenerator</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">generator</span></code></p></td>
 <td><p>Yes</p></td>
 <td><p><a class="reference internal" href="linear_generator.html"><span class="std std-doc">Linear Generator</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SteamTurbine</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SteamTurbine</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">generator</span></code></p></td>
 <td><p><a class="reference internal" href="steam_turbine.html"><span class="std std-doc">Steam Turbine</span></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ThermalPlant</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ThermalPlant</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">generator</span></code></p></td>
 <td><p><a class="reference internal" href="thermal_plant.html"><span class="std std-doc">Thermal Plant</span></a></p></td>
 <td><p></p></td>
@@ -599,11 +613,23 @@
 </tbody>
 </table>
 </div>
-<p>The YAML key for each section is a user-chosen <code class="docutils literal notranslate"><span class="pre">component_name</span></code> and is not required to match the category name. For example, a <code class="docutils literal notranslate"><span class="pre">BatterySimple</span></code> component could be named <code class="docutils literal notranslate"><span class="pre">battery</span></code>, <code class="docutils literal notranslate"><span class="pre">battery_unit_1</span></code>, or anything else.</p>
+<p>The YAML key for each section is a user-chosen <code class="docutils literal notranslate"><span class="pre">component_name</span></code> and is not required to match the category name. For example, a <code class="docutils literal notranslate"><span class="pre">BatteryDynamic</span></code> component could be named <code class="docutils literal notranslate"><span class="pre">battery</span></code>, <code class="docutils literal notranslate"><span class="pre">battery_unit_1</span></code>, or anything else.</p>
 </section>
 <section id="generator-classification">
 <h2>Generator Classification<a class="headerlink" href="#generator-classification" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> classifies components into generators and non-generators based on <code class="docutils literal notranslate"><span class="pre">component_category</span></code>. Components with <code class="docutils literal notranslate"><span class="pre">component_category</span> <span class="pre">==</span> <span class="pre">&quot;generator&quot;</span></code> have their power outputs summed into <code class="docutils literal notranslate"><span class="pre">h_dict[&quot;plant&quot;][&quot;locally_generated_power&quot;]</span></code> each time step. Storage and load components are excluded from this sum.</p>
+</section>
+<section id="plant-level-outputs">
+<h2>Plant-Level Outputs<a class="headerlink" href="#plant-level-outputs" title="Link to this heading">#</a></h2>
+<p>Each step <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> computes (see <a class="reference internal" href="nomenclature.html"><span class="std std-doc">Nomenclature</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">plant.power_export</span></code>: power at the POI, positive when exporting. No losses are modeled between components and the POI, so this is the sum of all component <code class="docutils literal notranslate"><span class="pre">power</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plant.locally_generated_power</span></code>: sum of generator <code class="docutils literal notranslate"><span class="pre">power</span></code>.</p></li>
+</ul>
+</section>
+<section id="sign-convention">
+<h2>Sign Convention<a class="headerlink" href="#sign-convention" title="Link to this heading">#</a></h2>
+<p>Outside components, power delivered to the bus is positive. Storage and load components use the opposite (consumer) convention internally; <code class="docutils literal notranslate"><span class="pre">HybridPlant</span></code> passes them a negated copy of <code class="docutils literal notranslate"><span class="pre">power_setpoint</span></code> and negates the outputs listed in their <code class="docutils literal notranslate"><span class="pre">consumer_sign_outputs</span></code>. The controller-owned setpoint in <code class="docutils literal notranslate"><span class="pre">h_dict</span></code> is not modified.</p>
 </section>
 <section id="component-registry">
 <h2>Component Registry<a class="headerlink" href="#component-registry" title="Link to this heading">#</a></h2>
@@ -612,7 +638,8 @@
     <span class="s2">"WindFarm"</span><span class="p">:</span> <span class="n">WindFarm</span><span class="p">,</span>
     <span class="s2">"WindFarmSCADAPower"</span><span class="p">:</span> <span class="n">WindFarmSCADAPower</span><span class="p">,</span>
     <span class="s2">"SolarPySAMPVWatts"</span><span class="p">:</span> <span class="n">SolarPySAMPVWatts</span><span class="p">,</span>
-    <span class="s2">"BatterySimple"</span><span class="p">:</span> <span class="n">BatterySimple</span><span class="p">,</span>
+    <span class="s2">"BatteryDynamic"</span><span class="p">:</span> <span class="n">BatteryDynamic</span><span class="p">,</span>
+    <span class="s2">"BatteryReservoir"</span><span class="p">:</span> <span class="n">BatteryReservoir</span><span class="p">,</span>
     <span class="s2">"BatteryLithiumIon"</span><span class="p">:</span> <span class="n">BatteryLithiumIon</span><span class="p">,</span>
     <span class="s2">"ElectrolyzerPlant"</span><span class="p">:</span> <span class="n">ElectrolyzerPlant</span><span class="p">,</span>
     <span class="s2">"OpenCycleGasTurbine"</span><span class="p">:</span> <span class="n">OpenCycleGasTurbine</span><span class="p">,</span>
@@ -692,6 +719,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#available-components">Available Components</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generator-classification">Generator Classification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plant-level-outputs">Plant-Level Outputs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sign-convention">Sign Convention</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#component-registry">Component Registry</a></li>
 </ul>
   </nav></div>

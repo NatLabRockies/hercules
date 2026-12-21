@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
-    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -55,7 +55,7 @@
     <script>let toggleOpenOnPrint = 'true';</script>
     <script src="_static/togglebutton.js?v=b8b12719"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
-    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-3V1BDK8KEJ"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
@@ -259,6 +259,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="key_concepts.html">Key Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="units.html">Units Convention in Hercules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nomenclature.html">Nomenclature</a></li>
 <li class="toctree-l1"><a class="reference internal" href="timing.html">Timing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="h_dict.html">H_Dict Structure</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hybrid_plant.html">Hybrid Plant Components</a></li>
@@ -280,6 +281,12 @@
 <li class="toctree-l1"><a class="reference internal" href="combined_cycle_plant.html">Combined Cycle Gas Turbine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="thermal_plant.html">Thermal Plant</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_generator.html">Linear Generator</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Analysis</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="analysis.html">Analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_regions.html">Analysis regions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analysis_enpax_profast.html">ENPAX/ProFAST hand-off</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Inputs</span></p>
 <ul class="nav bd-sidenav">
@@ -519,6 +526,9 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#subset-reading">Subset Reading</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata-access">Metadata Access</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convenience-class">Convenience Class</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#downsampling-on-load">Downsampling on Load</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-a-processed-output">Saving a Processed Output</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#controller-log">Controller Log</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-utc-reconstruction">Time UTC Reconstruction</a></li>
 </ul>
 </li>
@@ -538,6 +548,7 @@
 <h1>Output Files<a class="headerlink" href="#output-files" title="Link to this heading">#</a></h1>
 <p>Hercules generates HDF5 output files containing simulation data for analysis and visualization. This page describes the file format, available utilities for reading the data, and how HerculesModel generates these files.</p>
 <p>All values in output files represent <strong>instantaneous</strong> quantities at each time step, not period averages. This differs from the convention used by input data files, where timestamps mark the start of a reporting period. See <a class="reference internal" href="timing.html#time-interpretation-inputs-vs-internal-values"><span class="std std-ref">Time Interpretation</span></a> for details on this distinction and the midpoint correction applied during input interpolation.</p>
+<p>Every simulation step is written to the output file, so the output time step always equals the simulation time step (<code class="docutils literal notranslate"><span class="pre">dt_sim</span></code>). Data can be downsampled when loaded; see <a class="reference internal" href="#downsampling-on-load"><span class="xref myst">Downsampling on Load</span></a>.</p>
 <section id="file-format">
 <h2>File Format<a class="headerlink" href="#file-format" title="Link to this heading">#</a></h2>
 <p>Hercules outputs simulation data in HDF5 (Hierarchical Data Format 5) format.</p>
@@ -549,30 +560,29 @@
 ├── data/
 │   ├── time                    # Simulation time points (seconds)
 │   ├── step                    # Simulation step numbers
-│   ├── plant_power             # Total plant power output
-│   ├── plant_locally_generated_power  # Locally generated power
+│   ├── plant_power_export      # Power at the POI, sum of component power (kW)
+│   ├── plant_locally_generated_power  # Sum of generator power (kW)
 │   ├── components/
 │   │   ├── wind_farm.power                   # Wind farm power output
+│   │   ├── wind_farm.power_hypothetical               # Uncurtailed wind farm power (if logged)
 │   │   ├── wind_farm.wind_speed_mean_background # Farm-average background wind speed
 │   │   ├── wind_farm.wind_speed_mean_withwakes   # Farm-average with-wakes wind speed
 │   │   ├── wind_farm.wind_direction_mean     # Farm-average wind direction
 │   │   ├── wind_farm.turbine_powers.000      # Turbine 0 power (if logged)
 │   │   ├── wind_farm.turbine_powers.001      # Turbine 1 power (if logged)
 │   │   ├── solar_farm.power                  # Solar farm AC power after control (kW)
-│   │   ├── solar_farm.ac_power_available     # Post-inverter AC potential (kW) (if logged)
-│   │   ├── solar_farm.dc_power_available     # Pre-inverter DC potential (kW) (if logged)
-│   │   ├── solar_farm.dni                    # Direct normal irradiance (if logged)
-│   │   ├── solar_farm.poa                    # Plane-of-array irradiance (if logged)
-│   │   ├── battery.power                     # Battery power (if present)
-│   │   ├── battery.soc                       # Battery state of charge (if logged)
+│   │   ├── solar_farm.power_hypothetical              # Uncurtailed AC power (kW) (if logged)
+│   │   ├── solar_farm.DC_power_hypothetical           # Uncurtailed DC power (kW) (if logged)
+│   │   ├── solar_farm.DNI                    # Direct normal irradiance (if logged)
+│   │   ├── solar_farm.POA                    # Plane-of-array irradiance (if logged)
+│   │   ├── battery.power                     # Battery AC power, discharge positive (if present)
+│   │   ├── battery.SOC                       # Battery state of charge (if logged)
 │   │   └── ...                               # Other component outputs
 │   └── external_signals/
 │       └── ...                 # Other external signals
 └── metadata/
     ├── h_dict                  # Simulation configuration (JSON string)
-    ├── dt_sim                  # Simulation time step (seconds)
-    ├── dt_log                  # Logging time step (seconds)
-    ├── log_every_n             # Logging stride value
+    ├── dt_sim                  # Simulation (and output) time step (seconds)
     ├── starttime               # Simulation start time (always 0.0 seconds)
     ├── endtime                 # Simulation end time (duration in seconds)
     ├── start_clock_time        # Simulation start wall clock time
@@ -604,20 +614,18 @@
 <span class="c1"># Read specific columns</span>
 <span class="n">df_subset</span> <span class="o">=</span> <span class="n">read_hercules_hdf5_subset</span><span class="p">(</span>
     <span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span>
-    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"wind_farm.power"</span><span class="p">,</span> <span class="s2">"wind_farm.wind_speed_mean_background"</span><span class="p">,</span> <span class="s2">"solar_farm.power"</span><span class="p">]</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"wind_farm.power"</span><span class="p">,</span> <span class="s2">"wind_farm.wind_speed_mean_background"</span><span class="p">,</span> <span class="s2">"solar_farm.power"</span><span class="p">],</span>
 <span class="p">)</span>
 
 <span class="c1"># Read specific time range (seconds)</span>
 <span class="n">df_time_range</span> <span class="o">=</span> <span class="n">read_hercules_hdf5_subset</span><span class="p">(</span>
     <span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span>
-    <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">3600</span><span class="p">,</span> <span class="mi">7200</span><span class="p">)</span>  <span class="c1"># 1-2 hours into simulation</span>
+    <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">3600</span><span class="p">,</span> <span class="mi">7200</span><span class="p">),</span>  <span class="c1"># 1-2 hours into simulation</span>
 <span class="p">)</span>
 
 <span class="c1"># Combine both filters</span>
 <span class="n">df_filtered</span> <span class="o">=</span> <span class="n">read_hercules_hdf5_subset</span><span class="p">(</span>
-    <span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span>
-    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant.power"</span><span class="p">],</span>
-    <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3600</span><span class="p">)</span>
+    <span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"plant.power_export"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3600</span><span class="p">)</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -643,7 +651,6 @@
 
 <span class="c1"># Access metadata with dot notation</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Simulation time step: </span><span class="si">{</span><span class="n">ho</span><span class="o">.</span><span class="n">dt_sim</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Logging time step: </span><span class="si">{</span><span class="n">ho</span><span class="o">.</span><span class="n">dt_log</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Simulation configuration: </span><span class="si">{</span><span class="n">ho</span><span class="o">.</span><span class="n">h_dict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Access full data</span>
@@ -651,13 +658,46 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
 
 <span class="c1"># Get subset of data</span>
-<span class="n">subset</span> <span class="o">=</span> <span class="n">ho</span><span class="o">.</span><span class="n">get_subset</span><span class="p">(</span>
-    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"wind_farm.power"</span><span class="p">,</span> <span class="s2">"solar_farm.power"</span><span class="p">],</span>
-    <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">3600</span><span class="p">,</span> <span class="mi">7200</span><span class="p">)</span>
-<span class="p">)</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="n">ho</span><span class="o">.</span><span class="n">get_subset</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"wind_farm.power"</span><span class="p">,</span> <span class="s2">"solar_farm.power"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="mi">3600</span><span class="p">,</span> <span class="mi">7200</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">HerculesOutput</span></code> class provides a convenient interface while still allowing direct access to the underlying utility functions if needed.</p>
+</section>
+<section id="downsampling-on-load">
+<h3>Downsampling on Load<a class="headerlink" href="#downsampling-on-load" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">HerculesOutput</span></code> can downsample the data after loading to reduce memory and speed up analysis:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ho</span> <span class="o">=</span> <span class="n">HerculesOutput</span><span class="p">(</span><span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span> <span class="n">dt_df</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">downsample_method</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dt_df</span></code> (s) must be a multiple of the file’s time step. The row spacing of <code class="docutils literal notranslate"><span class="pre">ho.df</span></code> is stored in <code class="docutils literal notranslate"><span class="pre">ho.metadata[&quot;dt_df&quot;]</span></code> (equal to <code class="docutils literal notranslate"><span class="pre">dt_sim</span></code> without downsampling) and is used by <code class="docutils literal notranslate"><span class="pre">hercules.analysis</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">time_utc</span></code> and <code class="docutils literal notranslate"><span class="pre">step</span></code> always mark the start of each interval.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (default) averages each interval, so values become period averages (the input file convention) and energy is preserved. <code class="docutils literal notranslate"><span class="pre">&quot;first&quot;</span></code> keeps the instantaneous value at the start of each interval.</p></li>
+<li><p>A trailing partial interval is dropped.</p></li>
+<li><p>Per-step amounts (<code class="docutils literal notranslate"><span class="pre">&lt;electrolyzer&gt;.H2_output</span></code>, <code class="docutils literal notranslate"><span class="pre">analysis.*_revenue_DA</span></code>, <code class="docutils literal notranslate"><span class="pre">analysis.*_revenue_RT</span></code>) are summed over each interval with either method.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, missing values are skipped, except in <code class="docutils literal notranslate"><span class="pre">*_cleared_DA</span></code> columns, where they count as 0 (as in two-settlement revenue).</p></li>
+<li><p>Controller log columns are downsampled the same way.</p></li>
+</ul>
+<p>POI limiting (<code class="docutils literal notranslate"><span class="pre">add_POI_limited_columns</span></code>) applied to downsampled data is approximate: with <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, overshoots above <code class="docutils literal notranslate"><span class="pre">plant.interconnect_limit_export</span></code> are averaged out, so the excess is understated; with <code class="docutils literal notranslate"><span class="pre">&quot;first&quot;</span></code>, a single sample can exaggerate or miss an overshoot.</p>
+</section>
+<section id="saving-a-processed-output">
+<h3>Saving a Processed Output<a class="headerlink" href="#saving-a-processed-output" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ho.save</span></code> writes <code class="docutils literal notranslate"><span class="pre">ho.df</span></code> (including controller and analysis columns) and <code class="docutils literal notranslate"><span class="pre">ho.metadata</span></code> (including <code class="docutils literal notranslate"><span class="pre">dt_df</span></code>) to a Parquet file, which <code class="docutils literal notranslate"><span class="pre">HerculesOutput</span></code> can read back and downsample further:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">HerculesOutput</span><span class="p">(</span><span class="s2">"outputs/hercules_output.h5"</span><span class="p">,</span> <span class="n">dt_df</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"outputs/hercules_output_5min.parquet"</span><span class="p">)</span>
+<span class="n">ho</span> <span class="o">=</span> <span class="n">HerculesOutput</span><span class="p">(</span><span class="s2">"outputs/hercules_output_5min.parquet"</span><span class="p">,</span> <span class="n">dt_df</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="controller-log">
+<h3>Controller Log<a class="headerlink" href="#controller-log" title="Link to this heading">#</a></h3>
+<p>If the assigned controller provides a <code class="docutils literal notranslate"><span class="pre">write_log()</span></code> method (e.g. Hycon controllers), Hercules writes its log at the end of the simulation to a pickle file next to the main output, named <code class="docutils literal notranslate"><span class="pre">&lt;output_stem&gt;_controller_log.pkl</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">outputs/hercules_output_controller_log.pkl</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">HerculesOutput</span></code> automatically merges this log into <code class="docutils literal notranslate"><span class="pre">ho.df</span></code> when present:</p>
+<ul class="simple">
+<li><p>Controller columns are prefixed with <code class="docutils literal notranslate"><span class="pre">controller.</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">controller.battery.power_setpoint</span></code>) to avoid collisions with Hercules columns.</p></li>
+<li><p>Array-valued signals are expanded to indexed columns (e.g. <code class="docutils literal notranslate"><span class="pre">controller.wind_farm.turbine_setpoints.000</span></code>).</p></li>
+<li><p>Rows are aligned on <code class="docutils literal notranslate"><span class="pre">time</span></code>; steps without a controller entry are <code class="docutils literal notranslate"><span class="pre">NaN</span></code>.</p></li>
+</ul>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">load_controller_log=False</span></code> to skip merging. Pickle files can execute arbitrary code when loaded, so only read controller logs from trusted sources.</p>
 </section>
 <section id="time-utc-reconstruction">
 <h3>Time UTC Reconstruction<a class="headerlink" href="#time-utc-reconstruction" title="Link to this heading">#</a></h3>
@@ -763,6 +803,9 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#subset-reading">Subset Reading</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata-access">Metadata Access</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convenience-class">Convenience Class</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#downsampling-on-load">Downsampling on Load</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-a-processed-output">Saving a Processed Output</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#controller-log">Controller Log</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-utc-reconstruction">Time UTC Reconstruction</a></li>
 </ul>
 </li>
