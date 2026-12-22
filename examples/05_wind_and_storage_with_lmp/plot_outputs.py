@@ -69,7 +69,10 @@ ax.plot(
     color="k",
 )
 ax.axhline(
-    h_dict["plant"]["interconnect_limit"], color="r", linestyle="--", label="Interconnect Limit"
+    h_dict["plant"]["interconnect_limit_export"],
+    color="r",
+    linestyle="--",
+    label="Interconnect Export Limit",
 )
 
 
@@ -80,9 +83,9 @@ ax.grid(True)
 # Plot the battery SOC
 ax = axarr[1]
 
-ax.plot(df["time"] / 3600, df["battery.soc"], label="Battery SOC", color="k")
-ax.axhline(h_dict["battery"]["max_SOC"], color="r", linestyle="--", label="Max SOC")
-ax.axhline(h_dict["battery"]["min_SOC"], color="r", linestyle="--", label="Min SOC")
+ax.plot(df["time"] / 3600, df["battery.SOC"], label="Battery SOC", color="k")
+ax.axhline(h_dict["battery"]["SOC_max"], color="r", linestyle="--", label="Max SOC")
+ax.axhline(h_dict["battery"]["SOC_min"], color="r", linestyle="--", label="Min SOC")
 ax.set_ylabel("SOC")
 ax.legend()
 ax.grid(True)
@@ -98,9 +101,9 @@ ax.grid(True)
 
 # Plot the LMP data
 ax = axarr[3]
-# Plot lmp_rt from HDF5 output (this was logged)
-if "external_signals.lmp_rt" in df.columns:
-    ax.plot(df["time"] / 3600, df["external_signals.lmp_rt"], label="LMP RT (logged)", color="b")
+# Plot LMP_RT from HDF5 output (this was logged)
+if "external_signals.LMP_RT" in df.columns:
+    ax.plot(df["time"] / 3600, df["external_signals.LMP_RT"], label="LMP RT (logged)", color="b")
 
 
 ax.axhline(15, color="green", linestyle=":", label="Charge Threshold ($15)")

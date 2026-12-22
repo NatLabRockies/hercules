@@ -13,12 +13,13 @@ endtime_utc: "2020-01-01T00:15:50Z" # 15 minutes 50 seconds later
 verbose: False
 
 plant:
-  interconnect_limit: 15000 # kW
+  interconnect_limit_export: 15000 # kW
+  interconnect_limit_import: 0 # kW
 
 wind_farm:
   component_type: WindFarmSCADAPower
   scada_filename: ../inputs/scada_input.ftr
-  log_file_name: outputs/log_wind_sim.log
+  log_filename: log_wind_sim.log
   log_channels:
     - power
     - turbine_powers

@@ -1,8 +1,6 @@
 import numpy as np
 from hercules.hercules_model import HerculesModel
-from hercules.utilities_examples import ensure_example_inputs_exist, prepare_output_directory
-
-prepare_output_directory()
+from hercules.utilities_examples import ensure_example_inputs_exist
 
 # Ensure example inputs exist
 ensure_example_inputs_exist()
@@ -22,7 +20,7 @@ class ControllerLimitSolar:
         Args:
             h_dict (dict): The hercules input dictionary.
         """
-        self.interconnect_limit = h_dict["plant"]["interconnect_limit"]
+        self.interconnect_limit_export = h_dict["plant"]["interconnect_limit_export"]
         pass
 
     def step(self, h_dict):
@@ -43,7 +41,7 @@ class ControllerLimitSolar:
         wind_farm_power = h_dict["wind_farm"]["power"]
 
         # Get the limit for solar power
-        solar_power_limit = max(0, self.interconnect_limit - wind_farm_power)
+        solar_power_limit = max(0, self.interconnect_limit_export - wind_farm_power)
 
         # Set the solar power limit
         h_dict["solar_farm"]["power_setpoint"] = solar_power_limit
