@@ -27,7 +27,7 @@ classifiers = [
 dependencies = [
 "numpy~=2.0",
 "matplotlib~=3.8",
-"pandas~=2.0",
+"pandas>=2,<4",
 "floris~=4.3",
 "nrel-pysam>=6,<8",
 "jupyter",
